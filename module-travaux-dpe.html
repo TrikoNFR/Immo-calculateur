@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Budget Travaux & DPE — ImmoPilot</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F2EB;--white:#FDFAF5;--card:#FFFFFF;
+  --ink:#1C1A16;--mid:#8A8070;--border:#E0D8CC;--faint:#F0EBE0;
+  --gold:#B8913A;--gold-light:#D4A84B;--gold-pale:#F5EDD5;
+  --green:#3A7D52;--green-light:#E8F5EE;--green-mid:#5CAF7D;
+  --orange:#C47030;--orange-light:#FDF0E4;
+  --red:#A03828;--red-light:#F5E8E4;
+  --blue:#2E5A8A;--blue-light:#E8EFF8;
+  --dpe-a:#00A650;--dpe-b:#51B848;--dpe-c:#B9D133;
+  --dpe-d:#FFED00;--dpe-e:#F4A11D;--dpe-f:#E9631A;--dpe-g:#E31E24;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;}
+
+/* NAV */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:16px 40px;background:var(--ink);border-bottom:1px solid rgba(184,145,58,.2);}
+.logo{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--gold);font-weight:700;}
+.logo span{color:#FDFAF5;}
+.nav-tabs{display:flex;gap:4px;}
+.ntab{padding:8px 18px;border-radius:4px;font-size:13px;font-weight:500;cursor:pointer;color:rgba(253,250,245,.5);transition:all .2s;}
+.ntab:hover{color:rgba(253,250,245,.9);}
+.ntab.on{background:rgba(184,145,58,.15);color:var(--gold);}
+
+/* HEADER */
+.page-header{padding:40px 40px 32px;background:var(--ink);position:relative;overflow:hidden;}
+.page-header::before{content:'';position:absolute;right:-80px;top:-80px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(184,145,58,.1),transparent 70%);}
+.ph-tag{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.ph-title{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,4vw,48px);font-weight:700;color:#FDFAF5;margin-bottom:10px;}
+.ph-sub{font-size:15px;color:rgba(253,250,245,.5);max-width:550px;line-height:1.65;}
+
+/* MODULE TABS */
+.module-tabs{display:flex;gap:0;background:var(--white);border-bottom:2px solid var(--border);}
+.mtab{flex:1;padding:16px 20px;font-size:14px;font-weight:600;text-align:center;cursor:pointer;color:var(--mid);border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s;}
+.mtab:hover{color:var(--ink);}
+.mtab.on{color:var(--gold);border-bottom-color:var(--gold);}
+
+/* MAIN */
+.main{max-width:1200px;margin:0 auto;padding:40px;}
+.two-col{display:grid;grid-template-columns:1fr 400px;gap:28px;align-items:start;}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:28px;margin-bottom:20px;}
+.card-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+
+/* PIECES GRID */
+.pieces-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;}
+.piece-btn{background:var(--faint);border:2px solid var(--border);border-radius:10px;padding:16px 10px;text-align:center;cursor:pointer;transition:all .2s;position:relative;}
+.piece-btn:hover{border-color:var(--gold);background:var(--gold-pale);}
+.piece-btn.on{border-color:var(--gold);background:var(--gold-pale);}
+.piece-btn.on::after{content:'✓';position:absolute;top:6px;right:8px;font-size:11px;color:var(--gold);font-weight:700;}
+.pb-icon{font-size:28px;margin-bottom:6px;}
+.pb-label{font-size:12px;font-weight:600;color:var(--ink);}
+
+/* PIECE DETAIL */
+.piece-detail{background:var(--faint);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:12px;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.pd-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.pd-title{font-size:14px;font-weight:600;color:var(--ink);}
+.pd-del{background:none;border:none;color:var(--mid);cursor:pointer;font-size:18px;padding:2px 6px;}
+.pd-del:hover{color:var(--red);}
+.pd-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.pd-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px;}
+
+/* FORM */
+.fl{font-size:12px;font-weight:500;color:var(--mid);display:block;margin-bottom:5px;}
+.fi,.fs{padding:10px 13px;background:var(--white);border:1.5px solid var(--border);border-radius:6px;font-family:'Outfit',sans-serif;font-size:13px;color:var(--ink);outline:none;width:100%;transition:border-color .2s;}
+.fi:focus,.fs:focus{border-color:var(--gold);}
+.iw{position:relative;}
+.iw .fi{padding-right:36px;}
+.iu{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--mid);}
+.tog-row{display:flex;gap:6px;flex-wrap:wrap;}
+.tog{padding:7px 12px;border:1.5px solid var(--border);border-radius:4px;font-family:'Outfit',sans-serif;font-size:12px;font-weight:500;cursor:pointer;color:var(--mid);background:var(--white);transition:all .2s;}
+.tog:hover{border-color:var(--gold);}
+.tog.on{background:var(--ink);color:white;border-color:var(--ink);}
+
+/* GLOBAL OPTIONS */
+.global-opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px;}
+.opt-card{background:var(--faint);border:1.5px solid var(--border);border-radius:8px;padding:14px;cursor:pointer;transition:all .2s;}
+.opt-card:hover{border-color:var(--gold);}
+.opt-card.on{border-color:var(--gold);background:var(--gold-pale);}
+.opt-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.opt-name{font-size:13px;font-weight:600;color:var(--ink);}
+.opt-check{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:9px;transition:all .2s;}
+.opt-card.on .opt-check{background:var(--gold);border-color:var(--gold);color:white;}
+.opt-desc{font-size:11px;color:var(--mid);line-height:1.5;}
+.opt-price{font-size:12px;font-weight:600;color:var(--green);margin-top:4px;}
+
+/* RESULTS STICKY */
+.results-sticky{position:sticky;top:20px;}
+
+/* BUDGET RESULT */
+.budget-hero{background:var(--ink);border-radius:12px;padding:24px;margin-bottom:16px;text-align:center;}
+.bh-label{font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:rgba(253,250,245,.4);margin-bottom:8px;}
+.bh-range{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:700;color:#FDFAF5;line-height:1;}
+.bh-note{font-size:12px;color:rgba(253,250,245,.4);margin-top:8px;}
+
+/* REPARTITION */
+.repart{margin-bottom:16px;}
+.repart-title{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--mid);margin-bottom:10px;}
+.repart-bar-container{display:flex;flex-direction:column;gap:6px;}
+.rbar{display:flex;align-items:center;gap:8px;}
+.rbar-label{font-size:11px;color:var(--mid);width:110px;flex-shrink:0;}
+.rbar-track{flex:1;height:20px;background:var(--faint);border-radius:3px;overflow:hidden;}
+.rbar-fill{height:100%;border-radius:3px;transition:width .8s ease;display:flex;align-items:center;padding:0 8px;font-size:10px;font-weight:600;color:white;}
+.rbar-val{font-size:11px;font-weight:500;color:var(--ink);width:80px;text-align:right;flex-shrink:0;}
+
+/* AIDES */
+.aides-list{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.aide{background:var(--green-light);border:1px solid rgba(58,125,82,.25);border-radius:7px;padding:12px 14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.aide-info{flex:1;}
+.aide-name{font-size:12px;font-weight:600;color:var(--green);margin-bottom:2px;}
+.aide-desc{font-size:11px;color:var(--mid);line-height:1.5;}
+.aide-amount{font-size:13px;font-weight:700;color:var(--green);white-space:nowrap;}
+
+/* DPE GAUGE */
+.dpe-display{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;}
+.dpe-bar{display:flex;align-items:center;gap:10px;position:relative;}
+.dpe-letter{width:40px;height:32px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:white;flex-shrink:0;}
+.dpe-track{flex:1;height:32px;border-radius:3px;overflow:hidden;position:relative;}
+.dpe-fill{height:100%;border-radius:3px;transition:width 1s ease;display:flex;align-items:center;padding:0 10px;font-size:12px;font-weight:600;color:white;}
+.dpe-range{font-size:11px;color:var(--mid);width:90px;text-align:right;flex-shrink:0;}
+.dpe-bar.current .dpe-letter{box-shadow:0 0 0 3px var(--ink),0 0 0 5px rgba(0,0,0,.2);}
+.dpe-bar.target .dpe-letter{box-shadow:0 0 0 3px var(--green),0 0 0 5px rgba(58,125,82,.3);}
+.dpe-bar.active{transform:scale(1.02);transition:transform .2s;}
+
+.dpe-arrow{text-align:center;font-size:20px;color:var(--gold);margin:4px 0;}
+
+/* AMELIORATIONS */
+.amelio-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px;}
+.amelio{background:var(--white);border:1.5px solid var(--border);border-radius:8px;padding:14px;cursor:pointer;transition:all .2s;}
+.amelio:hover{border-color:var(--gold);}
+.amelio.on{border-color:var(--green);background:var(--green-light);}
+.amelio-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.amelio-name{font-size:13px;font-weight:600;color:var(--ink);}
+.amelio-check{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;transition:all .2s;}
+.amelio.on .amelio-check{background:var(--green);border-color:var(--green);color:white;}
+.amelio-stats{display:flex;gap:12px;flex-wrap:wrap;}
+.amelio-stat{font-size:11px;color:var(--mid);}
+.amelio-stat span{font-weight:600;color:var(--ink);}
+.amelio-stat.aide-tag{color:var(--green);}
+.amelio-stat.aide-tag span{color:var(--green);}
+
+/* BOX WARNING */
+.box-warn{background:var(--orange-light);border-left:3px solid var(--orange);padding:12px 16px;border-radius:0 6px 6px 0;margin-bottom:14px;}
+.box-warn p{font-size:12px;color:var(--orange);line-height:1.65;}
+.box-info{background:var(--blue-light);border-left:3px solid var(--blue);padding:12px 16px;border-radius:0 6px 6px 0;margin-bottom:14px;}
+.box-info p{font-size:12px;color:var(--blue);line-height:1.65;}
+
+/* LEAD */
+.lead-box{background:linear-gradient(135deg,var(--gold-pale),#EDD8A0);border:1px solid rgba(184,145,58,.3);border-radius:12px;padding:24px;margin-top:16px;}
+.lead-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;margin-bottom:6px;}
+.lead-sub{font-size:13px;color:var(--orange);line-height:1.6;margin-bottom:14px;}
+.lead-form{display:flex;gap:8px;}
+.lead-input{flex:1;padding:10px 14px;border:1.5px solid rgba(184,145,58,.3);border-radius:4px;font-family:'Outfit',sans-serif;font-size:13px;background:white;outline:none;}
+.lead-btn{padding:10px 18px;background:var(--ink);color:white;border:none;border-radius:4px;font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;}
+
+/* PAGES */
+.module-page{display:none;}
+.module-page.on{display:block;}
+
+@media(max-width:900px){
+  .two-col{grid-template-columns:1fr;}
+  .results-sticky{position:static;}
+  .main{padding:20px;}
+  .pieces-grid{grid-template-columns:repeat(3,1fr);}
+  .nav,.page-header{padding-left:20px;padding-right:20px;}
+}
+@media(max-width:600px){
+  .pieces-grid{grid-template-columns:repeat(2,1fr);}
+  .global-opts{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="logo">Immo<span>Pilot</span></div>
+  <div class="nav-tabs">
+    <div class="ntab on" onclick="switchModule('travaux',this)">🔨 Budget Travaux</div>
+    <div class="ntab" onclick="switchModule('dpe',this)">⚡ Simulateur DPE</div>
+  </div>
+</div>
+
+<div class="page-header">
+  <div class="ph-tag">Outils gratuits · Estimation indicative</div>
+  <div class="ph-title">Budget Travaux & Simulation DPE</div>
+  <div class="ph-sub">Estimez votre budget rénovation pièce par pièce, et simulez l'impact de chaque amélioration sur votre DPE — avec les aides disponibles.</div>
+</div>
+
+<div class="module-tabs">
+  <div class="mtab on" onclick="switchModule('travaux',document.querySelectorAll(\'.ntab\')[0])">🔨 Estimateur de budget travaux</div>
+  <div class="mtab" onclick="switchModule('dpe',document.querySelectorAll(\'.ntab\')[1])">⚡ Simulateur DPE interactif</div>
+</div>
+
+<!-- ===== MODULE TRAVAUX ===== -->
+<div class="module-page on" id="mod-travaux">
+  <div class="main">
+    <div class="two-col">
+      <!-- INPUTS -->
+      <div>
+        <div class="card">
+          <div class="card-title">📐 Informations générales</div>
+          <div class="pd-row">
+            <div><label class="fl">Surface totale habitable</label><div class="iw"><input type="number" class="fi" id="surface_totale" value="75" oninput="calcTravaux()"><span class="iu">m²</span></div></div>
+            <div><label class="fl">Année de construction</label>
+              <select class="fs" id="annee_construction" onchange="calcTravaux()">
+                <option value="avant1948">Avant 1948</option>
+                <option value="1948_1975">1948 – 1975</option>
+                <option value="1975_2000" selected>1975 – 2000</option>
+                <option value="2000_2012">2000 – 2012</option>
+                <option value="apres2012">Après 2012</option>
+              </select>
+            </div>
+          </div>
+          <div class="pd-row">
+            <div><label class="fl">Type de logement</label>
+              <div class="tog-row">
+                <button class="tog on" onclick="togBtn(this,'type_log')">Appartement</button>
+                <button class="tog" onclick="togBtn(this,'type_log')">Maison</button>
+              </div>
+            </div>
+            <div><label class="fl">Niveau de rénovation global</label>
+              <select class="fs" id="niveau_global" onchange="calcTravaux()">
+                <option value="rafraichissement">Rafraîchissement léger</option>
+                <option value="partiel" selected>Rénovation partielle</option>
+                <option value="complet">Rénovation complète</option>
+                <option value="gros_oeuvre">Gros œuvre inclus</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🚪 Sélectionnez les pièces à rénover</div>
+          <div class="pieces-grid" id="pieces_grid">
+            <div class="piece-btn on" onclick="togglePiece('salon',this)" data-piece="salon"><div class="pb-icon">🛋️</div><div class="pb-label">Salon / Séjour</div></div>
+            <div class="piece-btn" onclick="togglePiece('cuisine',this)" data-piece="cuisine"><div class="pb-icon">🍳</div><div class="pb-label">Cuisine</div></div>
+            <div class="piece-btn" onclick="togglePiece('sdb1',this)" data-piece="sdb1"><div class="pb-icon">🚿</div><div class="pb-label">Salle de bain</div></div>
+            <div class="piece-btn" onclick="togglePiece('wc',this)" data-piece="wc"><div class="pb-icon">🚽</div><div class="pb-label">WC</div></div>
+            <div class="piece-btn" onclick="togglePiece('chambre1',this)" data-piece="chambre1"><div class="pb-icon">🛏️</div><div class="pb-label">Chambre 1</div></div>
+            <div class="piece-btn" onclick="togglePiece('chambre2',this)" data-piece="chambre2"><div class="pb-icon">🛏️</div><div class="pb-label">Chambre 2</div></div>
+            <div class="piece-btn" onclick="togglePiece('chambre3',this)" data-piece="chambre3"><div class="pb-icon">🛏️</div><div class="pb-label">Chambre 3</div></div>
+            <div class="piece-btn" onclick="togglePiece('couloir',this)" data-piece="couloir"><div class="pb-icon">🚪</div><div class="pb-label">Couloir / Entrée</div></div>
+            <div class="piece-btn" onclick="togglePiece('bureau',this)" data-piece="bureau"><div class="pb-icon">💼</div><div class="pb-label">Bureau</div></div>
+            <div class="piece-btn" onclick="togglePiece('cave',this)" data-piece="cave"><div class="pb-icon">📦</div><div class="pb-label">Cave / Buanderie</div></div>
+            <div class="piece-btn" onclick="togglePiece('garage',this)" data-piece="garage"><div class="pb-icon">🚗</div><div class="pb-label">Garage</div></div>
+            <div class="piece-btn" onclick="togglePiece('exterieur',this)" data-piece="exterieur"><div class="pb-icon">🌿</div><div class="pb-label">Extérieur / Terrasse</div></div>
+          </div>
+
+          <!-- PIECE DETAILS -->
+          <div id="pieces_details"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">⚡ Travaux transversaux (tout le logement)</div>
+          <div class="box-info"><p>ℹ️ Ces postes concernent l'ensemble du logement, indépendamment des pièces. Sélectionnez ce qui est concerné.</p></div>
+          <div class="global-opts" id="global_opts">
+            <div class="opt-card" onclick="toggleOpt(this,'elec_normes')">
+              <div class="opt-card-header"><div class="opt-name">⚡ Mise aux normes électricité</div><div class="opt-check">✓</div></div>
+              <div class="opt-desc">Tableau électrique, mise aux normes NFC 15-100</div>
+              <div class="opt-price">2 500 – 5 000 €</div>
+            </div>
+            <div class="opt-card" onclick="toggleOpt(this,'elec_complet')">
+              <div class="opt-card-header"><div class="opt-name">⚡⚡ Électricité complète</div><div class="opt-check">✓</div></div>
+              <div class="opt-desc">Refaire l'intégralité du câblage et des prises</div>
+              <div class="opt-price">8 000 – 18 000 €</div>
+            </div>
+            <div class="opt-card" onclick="toggleOpt(this,'plomberie_partiel')">
+              <div class="opt-card-header"><div class="opt-name">🔧 Plomberie partielle</div><div class="opt-check">✓</div></div>
+              <div class="opt-desc">Remplacement de certains tuyaux, robinetterie</div>
+              <div class="opt-price">2 000 – 5 000 €</div>
+            </div>
+            <div class="opt-card" onclick="toggleOpt(this,'plomberie_complet')">
+              <div class="opt-card-header"><div class="opt-name">🔧🔧 Plomberie complète</div><div class="opt-check">✓</div></div>
+              <div class="opt-desc">Refaire toute la plomberie du logement</div>
+              <div class="opt-price">8 000 – 20 000 €</div>
+            </div>
+            <div class="opt-card" onclick="toggleOpt(this,'chauffage_chaudiere')">
+              <div class="opt-card-header"><div class="opt-name">🔥 Remplacement chaudière</div><div class="opt-check">✓</div></div>
+              <div class="opt-desc">Chaudière gaz à condensation</div>
+              <div class="opt-price">3 000 – 6 000 €</div>
+            </div>
+            <div class="opt-card" onclick="toggleOpt(this,'chauffage_pac')">
+              <div class="opt-card-header"><div class="opt-name">♨️ Pompe à chaleur</div><div class="opt-check">✓</div></div>
+              <div class="opt-desc">PAC air/eau ou air/air — très efficace énergétiquement</div>
+              <div class="opt-price">8 000 – 18 000 €</div>
+            </div>
+            <div class="opt-card" onclick="toggleOpt(this,'fenetres_dv')">
+              <div class="opt-card-header"><div class="opt-name">🪟 Double vitrage</div><div class="opt-check">✓</div></div>
+              <div class="opt-desc">Remplacement de toutes les fenêtres (prix pour ~8 fenêtres)</div>
+              <div class="opt-price">6 000 – 12 000 €</div>
+            </div>
+            <div class="opt-card" onclick="toggleOpt(this,'fenetres_tv')">
+              <div class="opt-card-header"><div class="opt-name">🪟🪟 Triple vitrage</div><div class="opt-check">✓</div></div>
+              <div class="opt-desc">Performance maximale, recommandé zones froides</div>
+              <div class="opt-price">9 000 – 18 000 €</div>
+            </div>
+            <div class="opt-card" onclick="toggleOpt(this,'isolation_combles')">
+              <div class="opt-card-header"><div class="opt-name">🏔️ Isolation combles</div><div class="opt-check">✓</div></div>
+              <div class="opt-desc">Soufflage ou projection, gain thermique important</div>
+              <div class="opt-price">3 000 – 6 000 €</div>
+            </div>
+            <div class="opt-card" onclick="toggleOpt(this,'isolation_murs')">
+              <div class="opt-card-header"><div class="opt-name">🧱 Isolation murs ITE/ITI</div><div class="opt-check">✓</div></div>
+              <div class="opt-desc">Isolation par l'extérieur ou intérieur (prix variable surface)</div>
+              <div class="opt-price">8 000 – 25 000 €</div>
+            </div>
+            <div class="opt-card" onclick="toggleOpt(this,'vmc')">
+              <div class="opt-card-header"><div class="opt-name">💨 VMC double flux</div><div class="opt-check">✓</div></div>
+              <div class="opt-desc">Ventilation mécanique contrôlée — qualité air et énergie</div>
+              <div class="opt-price">4 000 – 8 000 €</div>
+            </div>
+            <div class="opt-card" onclick="toggleOpt(this,'plancher')">
+              <div class="opt-card-header"><div class="opt-name">🏠 Isolation plancher bas</div><div class="opt-check">✓</div></div>
+              <div class="opt-desc">Sous vide sanitaire ou cave non chauffée</div>
+              <div class="opt-price">3 000 – 8 000 €</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULTS -->
+      <div class="results-sticky">
+        <div class="budget-hero">
+          <div class="bh-label">Estimation budget total</div>
+          <div class="bh-range" id="budget_range">—</div>
+          <div class="bh-note">Fourchette indicative · +15% prévu pour imprévus</div>
+        </div>
+
+        <div class="card" style="padding:20px;">
+          <div class="repart-title">Répartition par poste</div>
+          <div class="repart-bar-container" id="repart_bars"></div>
+        </div>
+
+        <div class="card" style="padding:20px;">
+          <div style="font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--mid);margin-bottom:12px;">Aides mobilisables ⚠️ indicatif</div>
+          <div class="box-warn"><p>⚠️ Les montants d'aides sont <strong>indicatifs et susceptibles d'avoir évolué</strong>. Conditions d'éligibilité à vérifier. Artisan RGE obligatoire pour MaPrimeRénov' et CEE.</p></div>
+          <div class="aides-list" id="aides_travaux"></div>
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;">
+            <span style="font-size:13px;font-weight:600;">Reste à charge estimé</span>
+            <span style="font-size:16px;font-weight:700;color:var(--green);" id="reste_charge">—</span>
+          </div>
+        </div>
+
+        <div class="lead-box">
+          <div class="lead-title">🔨 Obtenez des devis gratuits</div>
+          <div class="lead-sub">Des artisans RGE partenaires peuvent vous faire des devis précis et vous aider à monter vos dossiers d'aides. Gratuit, sans engagement.</div>
+          <div class="lead-form">
+            <input type="email" class="lead-input" placeholder="Votre email">
+            <button class="lead-btn">Être mis en relation</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODULE DPE ===== -->
+<div class="module-page" id="mod-dpe">
+  <div class="main">
+    <div class="two-col">
+      <!-- INPUTS -->
+      <div>
+        <div class="card">
+          <div class="card-title">🏠 Description du logement</div>
+          <div class="box-warn"><p>⚠️ Ce simulateur fournit une <strong>estimation grossière du DPE</strong>, non un diagnostic certifié. Seul un diagnostiqueur certifié peut établir un DPE officiel. Les résultats sont indicatifs pour évaluer l'impact de travaux.</p></div>
+          <div class="pd-row">
+            <div><label class="fl">Surface habitable</label><div class="iw"><input type="number" class="fi" id="dpe_surface" value="75" oninput="calcDPE()"><span class="iu">m²</span></div></div>
+            <div><label class="fl">Type de logement</label>
+              <div class="tog-row">
+                <button class="tog on" onclick="togDPE(this,'type','appart');calcDPE()">Appartement</button>
+                <button class="tog" onclick="togDPE(this,'type','maison');calcDPE()">Maison</button>
+              </div>
+            </div>
+          </div>
+          <div class="pd-row">
+            <div><label class="fl">Année de construction</label>
+              <select class="fs" id="dpe_annee" onchange="calcDPE()">
+                <option value="avant1948">Avant 1948 (très mauvaise isolation)</option>
+                <option value="1948_1975">1948 – 1975</option>
+                <option value="1975_1988" selected>1975 – 1988</option>
+                <option value="1989_2000">1989 – 2000</option>
+                <option value="2001_2012">2001 – 2012 (RT2005)</option>
+                <option value="apres2012">Après 2012 (RT2012)</option>
+              </select>
+            </div>
+            <div><label class="fl">Étage (appartement)</label>
+              <div class="tog-row">
+                <button class="tog" onclick="togDPE(this,'etage','rdc');calcDPE()">RDC</button>
+                <button class="tog on" onclick="togDPE(this,'etage','inter');calcDPE()">Intermédiaire</button>
+                <button class="tog" onclick="togDPE(this,'etage','top');calcDPE()">Dernier</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🔥 Système de chauffage actuel</div>
+          <div style="margin-bottom:14px;">
+            <label class="fl">Type de chauffage principal</label>
+            <div class="tog-row">
+              <button class="tog" onclick="togDPE(this,'chauffage','fioul');calcDPE()">🛢️ Fioul</button>
+              <button class="tog" onclick="togDPE(this,'chauffage','gaz_classe');calcDPE()">🔥 Gaz classique</button>
+              <button class="tog on" onclick="togDPE(this,'chauffage','gaz_cond');calcDPE()">♨️ Gaz condensation</button>
+              <button class="tog" onclick="togDPE(this,'chauffage','elec_effet');calcDPE()">⚡ Électrique direct</button>
+              <button class="tog" onclick="togDPE(this,'chauffage','pac');calcDPE()">🌡️ PAC</button>
+              <button class="tog" onclick="togDPE(this,'chauffage','bois');calcDPE()">🪵 Bois / Poêle</button>
+            </div>
+          </div>
+          <div style="margin-bottom:14px;">
+            <label class="fl">Eau chaude sanitaire</label>
+            <div class="tog-row">
+              <button class="tog on" onclick="togDPE(this,'ecs','elec');calcDPE()">⚡ Chauffe-eau électrique</button>
+              <button class="tog" onclick="togDPE(this,'ecs','thermo');calcDPE()">🌡️ Thermodynamique</button>
+              <button class="tog" onclick="togDPE(this,'ecs','couplé');calcDPE()">♨️ Couplé chaudière</button>
+              <button class="tog" onclick="togDPE(this,'ecs','solaire');calcDPE()">☀️ Solaire</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🪟 Enveloppe & isolation</div>
+          <div style="margin-bottom:14px;">
+            <label class="fl">Vitrage</label>
+            <div class="tog-row">
+              <button class="tog on" onclick="togDPE(this,'vitrage','simple');calcDPE()">Simple vitrage</button>
+              <button class="tog" onclick="togDPE(this,'vitrage','dv');calcDPE()">Double vitrage</button>
+              <button class="tog" onclick="togDPE(this,'vitrage','tv');calcDPE()">Triple vitrage</button>
+            </div>
+          </div>
+          <div style="margin-bottom:14px;">
+            <label class="fl">Isolation toiture / combles</label>
+            <div class="tog-row">
+              <button class="tog on" onclick="togDPE(this,'iso_toit','non');calcDPE()">Non isolé</button>
+              <button class="tog" onclick="togDPE(this,'iso_toit','partiel');calcDPE()">Partiellement</button>
+              <button class="tog" onclick="togDPE(this,'iso_toit','oui');calcDPE()">Bien isolé</button>
+            </div>
+          </div>
+          <div style="margin-bottom:14px;">
+            <label class="fl">Isolation des murs</label>
+            <div class="tog-row">
+              <button class="tog on" onclick="togDPE(this,'iso_murs','non');calcDPE()">Non isolé</button>
+              <button class="tog" onclick="togDPE(this,'iso_murs','iti');calcDPE()">Isolation intérieure</button>
+              <button class="tog" onclick="togDPE(this,'iso_murs','ite');calcDPE()">Isolation extérieure</button>
+            </div>
+          </div>
+          <div style="margin-bottom:14px;">
+            <label class="fl">Isolation plancher bas</label>
+            <div class="tog-row">
+              <button class="tog on" onclick="togDPE(this,'iso_plancher','non');calcDPE()">Non isolé</button>
+              <button class="tog" onclick="togDPE(this,'iso_plancher','oui');calcDPE()">Isolé</button>
+            </div>
+          </div>
+          <div>
+            <label class="fl">Ventilation</label>
+            <div class="tog-row">
+              <button class="tog on" onclick="togDPE(this,'vmc','naturelle');calcDPE()">Naturelle</button>
+              <button class="tog" onclick="togDPE(this,'vmc','sf');calcDPE()">VMC simple flux</button>
+              <button class="tog" onclick="togDPE(this,'vmc','df');calcDPE()">VMC double flux</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">✨ Améliorations envisagées</div>
+          <p style="font-size:13px;color:var(--mid);margin-bottom:16px;">Cochez les travaux que vous envisagez — le DPE cible se met à jour en temps réel.</p>
+          <div class="amelio-grid" id="amelio_list"></div>
+        </div>
+      </div>
+
+      <!-- RESULTS DPE -->
+      <div class="results-sticky">
+        <div class="card" style="padding:20px;margin-bottom:16px;">
+          <div style="font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--mid);margin-bottom:14px;">DPE estimé actuel</div>
+          <div class="dpe-display" id="dpe_scale"></div>
+        </div>
+
+        <div class="card" style="padding:20px;margin-bottom:16px;" id="dpe_result_card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;">
+            <div>
+              <div style="font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--mid);margin-bottom:6px;">Situation actuelle</div>
+              <div style="font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:700;" id="dpe_current_letter">F</div>
+              <div style="font-size:13px;color:var(--mid);" id="dpe_current_kwh">~280 kWh/m²/an</div>
+            </div>
+            <div style="font-size:28px;color:var(--gold);">→</div>
+            <div style="text-align:right;">
+              <div style="font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--green);margin-bottom:6px;">Après travaux</div>
+              <div style="font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:700;color:var(--green);" id="dpe_target_letter">—</div>
+              <div style="font-size:13px;color:var(--mid);" id="dpe_target_kwh">—</div>
+            </div>
+          </div>
+          <div style="background:var(--faint);border-radius:8px;padding:14px;">
+            <div style="font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--mid);margin-bottom:10px;">Budget total travaux sélectionnés</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;color:var(--ink);" id="dpe_budget_total">—</div>
+            <div style="display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+              <div><div style="font-size:10px;color:var(--mid);">Aides estimées ⚠️</div><div style="font-size:15px;font-weight:700;color:var(--green);" id="dpe_aides_total">—</div></div>
+              <div style="text-align:right;"><div style="font-size:10px;color:var(--mid);">Reste à charge</div><div style="font-size:15px;font-weight:700;color:var(--orange);" id="dpe_reste">—</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:20px;margin-bottom:16px;">
+          <div style="font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--mid);margin-bottom:12px;">Impact sur la valeur du bien</div>
+          <div style="font-size:13px;color:var(--mid);line-height:1.7;" id="dpe_impact_text">
+            Sélectionnez des améliorations pour voir l'impact.
+          </div>
+        </div>
+
+        <div class="card" style="padding:20px;background:var(--green-light);border-color:rgba(58,125,82,.2);">
+          <div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:8px;">💰 Économies annuelles estimées</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;color:var(--green);" id="dpe_economies">—</div>
+          <div style="font-size:12px;color:var(--mid);margin-top:4px;">Sur votre facture énergétique annuelle</div>
+        </div>
+
+        <div class="lead-box" style="margin-top:16px;">
+          <div class="lead-title">⚡ Faire certifier votre DPE</div>
+          <div class="lead-sub">Un diagnostiqueur partenaire peut établir un DPE certifié (obligatoire pour vente/location) et vous conseiller sur les travaux prioritaires.</div>
+          <div class="lead-form">
+            <input type="email" class="lead-input" placeholder="Votre email">
+            <button class="lead-btn">Être contacté</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== SHARED =====
+function togBtn(btn, group) {
+  btn.parentElement.querySelectorAll('.tog').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+function switchModule(mod, ntab) {
+  document.querySelectorAll('.module-page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ntab,.mtab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('mod-'+mod).classList.add('on');
+  if(ntab) ntab.classList.add('on');
+  document.querySelectorAll('.mtab')[mod==='travaux'?0:1].classList.add('on');
+  document.querySelectorAll('.ntab')[mod==='travaux'?0:1].classList.add('on');
+}
+
+function fmt(n){return new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);}
+
+// ===== TRAVAUX =====
+const pieceConfigs = {
+  salon:{label:'Salon / Séjour',icon:'🛋️',surface:25,costs:{rafraichissement:[15,25],partiel:[25,45],complet:[50,80],gros_oeuvre:[80,140]}},
+  cuisine:{label:'Cuisine',icon:'🍳',surface:10,costs:{rafraichissement:[8,15],partiel:[80,150],complet:[150,280],gros_oeuvre:[200,350]}},
+  sdb1:{label:'Salle de bain',icon:'🚿',surface:8,costs:{rafraichissement:[15,25],partiel:[80,130],complet:[130,220],gros_oeuvre:[200,350]}},
+  wc:{label:'WC',icon:'🚽',surface:3,costs:{rafraichissement:[5,10],partiel:[20,40],complet:[40,80],gros_oeuvre:[50,100]}},
+  chambre1:{label:'Chambre 1',icon:'🛏️',surface:14,costs:{rafraichissement:[10,18],partiel:[18,30],complet:[30,55],gros_oeuvre:[50,90]}},
+  chambre2:{label:'Chambre 2',icon:'🛏️',surface:12,costs:{rafraichissement:[8,15],partiel:[15,28],complet:[28,50],gros_oeuvre:[45,85]}},
+  chambre3:{label:'Chambre 3',icon:'🛏️',surface:10,costs:{rafraichissement:[7,12],partiel:[12,22],complet:[22,42],gros_oeuvre:[38,70]}},
+  couloir:{label:'Couloir / Entrée',icon:'🚪',surface:6,costs:{rafraichissement:[5,10],partiel:[10,20],complet:[20,40],gros_oeuvre:[35,65]}},
+  bureau:{label:'Bureau',icon:'💼',surface:10,costs:{rafraichissement:[7,12],partiel:[12,22],complet:[22,40],gros_oeuvre:[35,65]}},
+  cave:{label:'Cave / Buanderie',icon:'📦',surface:8,costs:{rafraichissement:[3,6],partiel:[6,12],complet:[12,22],gros_oeuvre:[18,35]}},
+  garage:{label:'Garage',icon:'🚗',surface:18,costs:{rafraichissement:[4,8],partiel:[8,18],complet:[18,35],gros_oeuvre:[30,55]}},
+  exterieur:{label:'Extérieur / Terrasse',icon:'🌿',surface:15,costs:{rafraichissement:[10,20],partiel:[20,45],complet:[45,90],gros_oeuvre:[80,160]}}
+};
+
+const globalOptCosts = {
+  elec_normes:[2500,5000],elec_complet:[8000,18000],
+  plomberie_partiel:[2000,5000],plomberie_complet:[8000,20000],
+  chauffage_chaudiere:[3000,6000],chauffage_pac:[8000,18000],
+  fenetres_dv:[6000,12000],fenetres_tv:[9000,18000],
+  isolation_combles:[3000,6000],isolation_murs:[8000,25000],
+  vmc:[4000,8000],plancher:[3000,8000]
+};
+
+let selectedPieces = {salon:true};
+let selectedOpts = {};
+let pieceNiveaux = {};
+let pieceSurfaces = {};
+
+function togglePiece(id, btn) {
+  selectedPieces[id] = !selectedPieces[id];
+  btn.classList.toggle('on', selectedPieces[id]);
+  renderPieceDetails();
+  calcTravaux();
+}
+
+function renderPieceDetails() {
+  const container = document.getElementById('pieces_details');
+  const niveau = document.getElementById('niveau_global').value;
+  container.innerHTML = Object.entries(selectedPieces)
+    .filter(([_,v])=>v)
+    .map(([id]) => {
+      const cfg = pieceConfigs[id];
+      const niv = pieceNiveaux[id] || niveau;
+      const surf = pieceSurfaces[id] || cfg.surface;
+      const costs = cfg.costs[niv];
+      const total_min = Math.round(costs[0]*surf);
+      const total_max = Math.round(costs[1]*surf);
+      return `
+        <div class="piece-detail">
+          <div class="pd-header">
+            <div class="pd-title">${cfg.icon} ${cfg.label}</div>
+            <button class="pd-del" onclick="removePiece('${id}')">✕</button>
+          </div>
+          <div class="pd-row">
+            <div>
+              <label class="fl">Surface (m²)</label>
+              <div class="iw"><input type="number" class="fi" value="${surf}" oninput="setPieceSurface('${id}',+this.value)" style="background:var(--white)"><span class="iu">m²</span></div>
+            </div>
+            <div>
+              <label class="fl">Niveau de rénovation</label>
+              <select class="fs" onchange="setPieceNiveau('${id}',this.value)" style="background:var(--white)">
+                <option value="rafraichissement" ${niv==='rafraichissement'?'selected':''}>🎨 Rafraîchissement</option>
+                <option value="partiel" ${niv==='partiel'?'selected':''}>🔧 Partiel</option>
+                <option value="complet" ${niv==='complet'?'selected':''}>💥 Complet</option>
+                <option value="gros_oeuvre" ${niv==='gros_oeuvre'?'selected':''}>🏗️ Gros œuvre</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;background:var(--white);border-radius:6px;padding:10px 14px;border:1px solid var(--border);">
+            <span style="font-size:12px;color:var(--mid);">Estimation pour cette pièce</span>
+            <span style="font-size:15px;font-weight:700;color:var(--green);">${fmt(total_min)} – ${fmt(total_max)}</span>
+          </div>
+        </div>`;
+    }).join('');
+}
+
+function removePiece(id) {
+  selectedPieces[id] = false;
+  document.querySelector(`[data-piece="${id}"]`)?.classList.remove('on');
+  renderPieceDetails();
+  calcTravaux();
+}
+
+function setPieceNiveau(id, val) { pieceNiveaux[id]=val; calcTravaux(); }
+function setPieceSurface(id, val) { pieceSurfaces[id]=val; calcTravaux(); }
+
+function toggleOpt(card, id) {
+  selectedOpts[id] = !selectedOpts[id];
+  card.classList.toggle('on', selectedOpts[id]);
+  calcTravaux();
+}
+
+function calcTravaux() {
+  renderPieceDetails();
+  const niveau = document.getElementById('niveau_global').value;
+  let minTotal=0, maxTotal=0;
+  const postes = {};
+
+  // Pièces
+  Object.entries(selectedPieces).filter(([_,v])=>v).forEach(([id])=>{
+    const cfg = pieceConfigs[id];
+    const niv = pieceNiveaux[id]||niveau;
+    const surf = pieceSurfaces[id]||cfg.surface;
+    const costs = cfg.costs[niv];
+    const mn=costs[0]*surf, mx=costs[1]*surf;
+    minTotal+=mn; maxTotal+=mx;
+    postes[cfg.label] = {min:mn,max:mx};
+  });
+
+  // Options globales
+  Object.entries(selectedOpts).filter(([_,v])=>v).forEach(([id])=>{
+    const [mn,mx] = globalOptCosts[id]||[0,0];
+    minTotal+=mn; maxTotal+=mx;
+    const labels = {
+      elec_normes:'Électricité (normes)',elec_complet:'Électricité (complète)',
+      plomberie_partiel:'Plomberie (partielle)',plomberie_complet:'Plomberie (complète)',
+      chauffage_chaudiere:'Chaudière',chauffage_pac:'PAC',
+      fenetres_dv:'Double vitrage',fenetres_tv:'Triple vitrage',
+      isolation_combles:'Isolation combles',isolation_murs:'Isolation murs',
+      vmc:'VMC double flux',plancher:'Isolation plancher'
+    };
+    postes[labels[id]||id] = {min:mn,max:mx};
+  });
+
+  const imprMin = minTotal*1.15, imprMax = maxTotal*1.15;
+  document.getElementById('budget_range').textContent = fmt(Math.round(imprMin))+' – '+fmt(Math.round(imprMax));
+
+  // Répartition barres
+  const maxP = Math.max(...Object.values(postes).map(p=>p.max),1);
+  document.getElementById('repart_bars').innerHTML = Object.entries(postes)
+    .sort((a,b)=>b[1].max-a[1].max)
+    .slice(0,8)
+    .map(([label,costs])=>{
+      const pct = Math.min(95, costs.max/maxP*90);
+      const colors = ['#3A7D52','#5CAF7D','#8AC9A0','#B5DFCA','#4A6D9A','#6B8DB5','#C9A84C','#D4B870'];
+      const idx = Object.keys(postes).indexOf(label)%colors.length;
+      return `<div class="rbar"><div class="rbar-label" style="font-size:10px;">${label}</div><div class="rbar-track"><div class="rbar-fill" style="width:${pct}%;background:${colors[idx]};">${fmt(Math.round(costs.min))}</div></div><div class="rbar-val">${fmt(Math.round(costs.max))}</div></div>`;
+    }).join('');
+
+  // Aides
+  const aides = [];
+  let totalAides = 0;
+  const hasEnergie = selectedOpts.chauffage_pac||selectedOpts.isolation_combles||selectedOpts.isolation_murs||selectedOpts.vmc||selectedOpts.fenetres_dv||selectedOpts.fenetres_tv||selectedOpts.plancher;
+  if(hasEnergie) {
+    aides.push({nom:"MaPrimeRénov'",desc:"Selon vos revenus (bleu/jaune/violet/rose). Artisan RGE requis.",min:3000,max:20000});
+    aides.push({nom:"Éco-PTZ",desc:"Prêt à taux zéro pour travaux énergétiques. Sans conditions de revenus.",min:15000,max:50000});
+    aides.push({nom:"CEE — Primes énergie",desc:"Primes des fournisseurs d'énergie. Demandez devis avec mention CEE.",min:1000,max:8000});
+    aides.push({nom:"TVA réduite 5,5%",desc:"Sur la facture travaux. Artisan RGE, logement >2 ans.",min:Math.round(minTotal*0.055),max:Math.round(maxTotal*0.055)});
+    totalAides = 19000;
+  }
+  if(selectedOpts.chauffage_pac) {
+    aides.push({nom:"Bonus PAC",desc:"Prime spécifique PAC air/eau. Cumulable MaPrimeRénov'.",min:1000,max:4000});
+    totalAides += 2500;
+  }
+
+  document.getElementById('aides_travaux').innerHTML = aides.length ? aides.map(a=>`
+    <div class="aide">
+      <div class="aide-info"><div class="aide-name">${a.nom}</div><div class="aide-desc">${a.desc}</div></div>
+      <div class="aide-amount">${fmt(a.min)} – ${fmt(a.max)}</div>
+    </div>`).join('') : '<div style="font-size:13px;color:var(--mid);">Sélectionnez des travaux énergétiques pour voir les aides disponibles.</div>';
+
+  document.getElementById('reste_charge').textContent = aides.length
+    ? fmt(Math.round(imprMin-totalAides))+' – '+fmt(Math.round(imprMax-totalAides))
+    : fmt(Math.round(imprMin))+' – '+fmt(Math.round(imprMax));
+}
+
+// ===== DPE =====
+let dpeState = {
+  type:'appart',etage:'inter',annee:'1975_1988',
+  chauffage:'gaz_cond',ecs:'elec',vitrage:'simple',
+  iso_toit:'non',iso_murs:'non',iso_plancher:'non',vmc:'naturelle'
+};
+let selectedAmelios = {};
+
+const ameliorations = [
+  {id:'dv',name:'Remplacement double vitrage',gainKwh:15,coutMin:6000,coutMax:12000,aideMin:1000,aideMax:3000,aide:'CEE + TVA 5,5%'},
+  {id:'tv',name:'Triple vitrage',gainKwh:20,coutMin:9000,coutMax:18000,aideMin:1500,aideMax:4000,aide:'CEE + TVA 5,5%'},
+  {id:'iso_combles',name:'Isolation des combles',gainKwh:22,coutMin:3000,coutMax:6000,aideMin:2000,aideMax:8000,aide:"MaPrimeRénov' + CEE"},
+  {id:'iso_murs_iti',name:'Isolation murs (ITI)',gainKwh:18,coutMin:8000,coutMax:18000,aideMin:3000,aideMax:10000,aide:"MaPrimeRénov' + CEE"},
+  {id:'iso_murs_ite',name:'Isolation murs (ITE)',gainKwh:24,coutMin:12000,coutMax:25000,aideMin:4000,aideMax:14000,aide:"MaPrimeRénov' + CEE"},
+  {id:'iso_plancher',name:'Isolation plancher bas',gainKwh:10,coutMin:3000,coutMax:8000,aideMin:1000,aideMax:4000,aide:'CEE + TVA 5,5%'},
+  {id:'pac',name:'Pompe à chaleur air/eau',gainKwh:35,coutMin:8000,coutMax:18000,aideMin:3000,aideMax:10000,aide:"MaPrimeRénov' + CEE"},
+  {id:'chaudiere_cond',name:'Chaudière gaz condensation',gainKwh:20,coutMin:3000,coutMax:6000,aideMin:500,aideMax:1500,aide:'TVA 5,5%'},
+  {id:'vmc_df',name:'VMC double flux',gainKwh:10,coutMin:4000,coutMax:8000,aideMin:1000,aideMax:3000,aide:'CEE'},
+  {id:'ecs_thermo',name:'Chauffe-eau thermodynamique',gainKwh:8,coutMin:2000,coutMax:3500,aideMin:500,aideMax:1500,aide:"MaPrimeRénov'"},
+];
+
+function togDPE(btn, key, val) {
+  btn.parentElement.querySelectorAll('.tog').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  dpeState[key] = val;
+  calcDPE();
+}
+
+function calcDPE() {
+  const annee = document.getElementById('dpe_annee').value;
+  const surface = +document.getElementById('dpe_surface').value||75;
+
+  // Base consommation selon année
+  const baseKwh = {
+    avant1948:380, '1948_1975':320, '1975_1988':260,
+    '1989_2000':200, '2001_2012':140, apres2012:70
+  }[annee] || 260;
+
+  let kwh = baseKwh;
+
+  // Ajustements chauffage
+  const chauffageAdj = {
+    fioul:+30,gaz_classe:+15,gaz_cond:0,
+    elec_effet:+20,pac:-40,bois:-10
+  };
+  kwh += chauffageAdj[dpeState.chauffage]||0;
+
+  // ECS
+  const ecsAdj = {elec:+15,thermo:-10,couplé:0,solaire:-20};
+  kwh += ecsAdj[dpeState.ecs]||0;
+
+  // Vitrage
+  const vitrageAdj = {simple:+40,dv:0,tv:-15};
+  kwh += vitrageAdj[dpeState.vitrage]||0;
+
+  // Isolation
+  if(dpeState.iso_toit==='oui') kwh-=30; else if(dpeState.iso_toit==='partiel') kwh-=15;
+  if(dpeState.iso_murs==='ite') kwh-=35; else if(dpeState.iso_murs==='iti') kwh-=25;
+  if(dpeState.iso_plancher==='oui') kwh-=15;
+
+  // VMC
+  if(dpeState.vmc==='sf') kwh-=5; else if(dpeState.vmc==='df') kwh-=15;
+
+  // Étage
+  if(dpeState.type==='appart') {
+    if(dpeState.etage==='rdc') kwh+=15;
+    else if(dpeState.etage==='top') kwh+=10;
+  }
+
+  kwh = Math.max(30, kwh);
+
+  // DPE lettre
+  const getDPE = k => {
+    if(k<=50) return {l:'A',c:' var(--dpe-a)'};
+    if(k<=90) return {l:'B',c:'var(--dpe-b)'};
+    if(k<=150) return {l:'C',c:'var(--dpe-c)'};
+    if(k<=230) return {l:'D',c:'var(--dpe-d)'};
+    if(k<=330) return {l:'E',c:'var(--dpe-e)'};
+    if(k<=450) return {l:'F',c:'var(--dpe-f)'};
+    return {l:'G',c:'var(--dpe-g)'};
+  };
+
+  const current = getDPE(kwh);
+  document.getElementById('dpe_current_letter').textContent = current.l;
+  document.getElementById('dpe_current_letter').style.color = current.c;
+  document.getElementById('dpe_current_kwh').textContent = `~${Math.round(kwh)} kWh/m²/an`;
+
+  // DPE scale
+  const dpes = [
+    {l:'A',c:'var(--dpe-a)',max:50},{l:'B',c:'var(--dpe-b)',max:90},
+    {l:'C',c:'var(--dpe-c)',max:150},{l:'D',c:'var(--dpe-d)',max:230},
+    {l:'E',c:'var(--dpe-e)',max:330},{l:'F',c:'var(--dpe-f)',max:450},{l:'G',c:'var(--dpe-g)',max:600}
+  ];
+  document.getElementById('dpe_scale').innerHTML = dpes.map(d=>{
+    const isCurrent = current.l===d.l;
+    const barW = Math.min(95, d.max/600*80+10);
+    return `<div class="dpe-bar ${isCurrent?'current':''}">
+      <div class="dpe-letter" style="background:${d.c};">${d.l}</div>
+      <div class="dpe-track"><div class="dpe-fill" style="width:${barW}%;background:${d.c};">${isCurrent?'← Actuel':''}</div></div>
+      <div class="dpe-range">&lt; ${d.max} kWh</div>
+    </div>`;
+  }).join('');
+
+  // Améliorations
+  let gainTotal = 0, coutMin=0, coutMax=0, aideMin=0, aideMax=0;
+  Object.entries(selectedAmelios).filter(([_,v])=>v).forEach(([id])=>{
+    const a = ameliorations.find(x=>x.id===id);
+    if(a){gainTotal+=a.gainKwh;coutMin+=a.coutMin;coutMax+=a.coutMax;aideMin+=a.aideMin;aideMax+=a.aideMax;}
+  });
+
+  const kwhTarget = Math.max(30, kwh-gainTotal);
+  const target = getDPE(kwhTarget);
+
+  if(gainTotal>0){
+    document.getElementById('dpe_target_letter').textContent = target.l;
+    document.getElementById('dpe_target_letter').style.color = target.c;
+    document.getElementById('dpe_target_kwh').textContent = `~${Math.round(kwhTarget)} kWh/m²/an`;
+    document.getElementById('dpe_budget_total').textContent = fmt(coutMin)+' – '+fmt(coutMax);
+    document.getElementById('dpe_aides_total').textContent = fmt(aideMin)+' – '+fmt(aideMax)+' ⚠️';
+    document.getElementById('dpe_reste').textContent = fmt(coutMin-aideMax)+' – '+fmt(coutMax-aideMin);
+    const economieFac = (kwh-kwhTarget)*surface*0.14;
+    document.getElementById('dpe_economies').textContent = fmt(Math.round(economieFac))+'/an';
+    const impactVal = target.l<='C' ? 'Atteindre un DPE C ou mieux peut <strong>valoriser le bien de 5 à 15%</strong> selon le marché et augmenter son attractivité à la revente et en location.' : 
+      target.l==='D' ? 'Un DPE D est acceptable sur le marché mais les acquéreurs anticipent des travaux. Viser le C peut vous différencier.' :
+      'Un DPE E-F-G est une <strong>passoire thermique</strong>. Depuis 2023-2025, ces biens sont soumis à restrictions de location et décotés à la vente. Des travaux sont fortement recommandés.';
+    document.getElementById('dpe_impact_text').innerHTML = impactVal;
+  } else {
+    document.getElementById('dpe_target_letter').textContent = '—';
+    document.getElementById('dpe_target_kwh').textContent = 'Sélectionnez des améliorations';
+    document.getElementById('dpe_budget_total').textContent = '—';
+    document.getElementById('dpe_aides_total').textContent = '—';
+    document.getElementById('dpe_reste').textContent = '—';
+    document.getElementById('dpe_economies').textContent = '—';
+  }
+
+  // Render amelios
+  document.getElementById('amelio_list').innerHTML = ameliorations.map(a=>`
+    <div class="amelio ${selectedAmelios[a.id]?'on':''}" onclick="toggleAmelio('${a.id}',this)">
+      <div class="amelio-header">
+        <div class="amelio-name">${a.name}</div>
+        <div class="amelio-check">✓</div>
+      </div>
+      <div class="amelio-stats">
+        <div class="amelio-stat">Coût : <span>${fmt(a.coutMin)} – ${fmt(a.coutMax)}</span></div>
+        <div class="amelio-stat">Gain : <span>-${a.gainKwh} kWh/m²</span></div>
+        <div class="amelio-stat aide-tag">Aide : <span>${a.aide}</span></div>
+      </div>
+    </div>`).join('');
+}
+
+function toggleAmelio(id, card) {
+  selectedAmelios[id] = !selectedAmelios[id];
+  calcDPE();
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  renderPieceDetails();
+  calcTravaux();
+  calcDPE();
+});
+</script>
+</body>
+</html>

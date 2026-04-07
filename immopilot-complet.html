@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ImmoPilot — Simulateur Immobilier Complet</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #181714;
+  --parchment: #F7F3EC;
+  --warm-white: #FDFAF5;
+  --gold: #B8913A;
+  --gold-light: #D4A84B;
+  --gold-pale: #F0E4C4;
+  --sage: #5C6B52;
+  --sage-light: #E8EDE4;
+  --rust: #A0412A;
+  --rust-light: #F5E8E4;
+  --slate: #3D4A5C;
+  --slate-light: #E8ECF2;
+  --mid: #8A8478;
+  --border: #E2DAD0;
+  --white: #FFFFFF;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Outfit',sans-serif;background:var(--parchment);color:var(--ink);min-height:100vh;overflow-x:hidden;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--parchment);}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:3px;}
+
+/* NAV */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:18px 48px;background:var(--ink);position:sticky;top:0;z-index:200;border-bottom:1px solid rgba(184,145,58,0.2);}
+.logo{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;color:var(--gold);letter-spacing:0.5px;}
+.logo span{color:var(--warm-white);}
+.nav-links{display:flex;gap:32px;align-items:center;}
+.nav-link{font-size:13px;font-weight:500;color:rgba(253,250,245,0.6);cursor:pointer;transition:color .2s;letter-spacing:0.3px;}
+.nav-link:hover,.nav-link.active{color:var(--gold);}
+.nav-cta{font-size:12px;font-weight:600;color:var(--ink);background:var(--gold);padding:8px 18px;border-radius:3px;cursor:pointer;transition:background .2s;}
+.nav-cta:hover{background:var(--gold-light);}
+
+/* PAGES */
+.page{display:none;}
+.page.active{display:block;}
+
+/* ========== PAGE ACCUEIL ========== */
+.hero{background:var(--ink);padding:90px 48px 70px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-100px;right:-100px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(184,145,58,.12) 0%,transparent 65%);}
+.hero::after{content:'';position:absolute;bottom:-80px;left:20%;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(92,107,82,.1) 0%,transparent 65%);}
+.hero-inner{max-width:1100px;margin:0 auto;position:relative;z-index:1;}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);border:1px solid rgba(184,145,58,.35);padding:7px 16px;border-radius:2px;margin-bottom:28px;}
+.hero-eyebrow span{width:6px;height:6px;background:var(--gold);border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(42px,5.5vw,72px);font-weight:700;color:var(--warm-white);line-height:1.05;margin-bottom:24px;max-width:750px;}
+.hero h1 em{font-style:italic;color:var(--gold);}
+.hero-sub{font-size:17px;font-weight:300;color:rgba(253,250,245,.55);max-width:520px;line-height:1.75;margin-bottom:56px;}
+
+/* TRANSPARENCY BLOCK */
+.transparency{background:rgba(253,250,245,.04);border:1px solid rgba(184,145,58,.2);border-radius:10px;padding:32px 36px;margin-bottom:48px;max-width:820px;}
+.transparency-title{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--gold);margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+.transp-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+.transp-step{text-align:center;}
+.t-num{width:36px;height:36px;border-radius:50%;background:rgba(184,145,58,.15);border:1px solid rgba(184,145,58,.3);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;color:var(--gold);margin:0 auto 10px;}
+.t-label{font-size:12px;font-weight:500;color:rgba(253,250,245,.7);line-height:1.5;}
+.t-sep{display:flex;align-items:center;color:rgba(184,145,58,.3);font-size:20px;padding-top:18px;}
+.transparency-note{margin-top:20px;padding-top:20px;border-top:1px solid rgba(184,145,58,.15);font-size:13px;color:rgba(253,250,245,.45);line-height:1.7;}
+
+/* SCENARIOS */
+.scenarios-section{padding:0 48px 70px;}
+.scenarios-inner{max-width:1100px;margin:0 auto;}
+.section-eyebrow{font-size:11px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-bottom:8px;}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:700;margin-bottom:32px;color:var(--warm-white);}
+.scenario-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;max-width:820px;}
+.scenario-card{background:rgba(253,250,245,.04);border:1.5px solid rgba(253,250,245,.08);border-radius:10px;padding:24px 28px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden;}
+.scenario-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(184,145,58,.08) 0%,transparent 60%);opacity:0;transition:opacity .25s;}
+.scenario-card:hover{border-color:rgba(184,145,58,.5);transform:translateY(-2px);}
+.scenario-card:hover::before{opacity:1;}
+.scenario-card.selected{border-color:var(--gold);background:rgba(184,145,58,.1);}
+.scenario-card.selected::after{content:'✓';position:absolute;top:16px;right:18px;font-size:14px;color:var(--gold);font-weight:700;}
+.sc-icon{font-size:28px;margin-bottom:12px;}
+.sc-title{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:var(--warm-white);margin-bottom:6px;}
+.sc-desc{font-size:12px;color:rgba(253,250,245,.45);line-height:1.6;}
+.hero-btn{display:inline-flex;align-items:center;gap:10px;background:var(--gold);color:var(--ink);font-size:14px;font-weight:600;padding:17px 36px;border-radius:4px;border:none;cursor:pointer;transition:all .2s;letter-spacing:0.3px;margin-top:32px;}
+.hero-btn:hover{background:var(--gold-light);transform:translateY(-1px);box-shadow:0 8px 24px rgba(184,145,58,.3);}
+
+/* ========== SIMULATEUR ========== */
+.sim-page{background:var(--parchment);min-height:calc(100vh - 61px);}
+.sim-container{max-width:900px;margin:0 auto;padding:48px 32px;}
+
+/* PROGRESS */
+.progress-track{display:flex;align-items:center;margin-bottom:48px;background:var(--warm-white);border:1px solid var(--border);border-radius:8px;padding:20px 28px;gap:0;}
+.prog-item{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;cursor:pointer;}
+.prog-dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--mid);background:var(--warm-white);transition:all .3s;position:relative;z-index:1;}
+.prog-item.done .prog-dot{background:var(--sage);border-color:var(--sage);color:white;}
+.prog-item.active .prog-dot{background:var(--ink);border-color:var(--ink);color:white;}
+.prog-label{font-size:11px;font-weight:500;color:var(--mid);text-align:center;line-height:1.4;transition:color .3s;}
+.prog-item.active .prog-label{color:var(--ink);font-weight:600;}
+.prog-item.done .prog-label{color:var(--sage);}
+.prog-line{flex:1;height:2px;background:var(--border);margin:0;position:relative;top:-12px;transition:background .3s;}
+.prog-line.done{background:var(--sage);}
+
+/* STEP CONTENT */
+.step-content{display:none;animation:fadeUp .35s ease;}
+.step-content.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.step-header{margin-bottom:36px;}
+.step-eyebrow{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--sage);margin-bottom:8px;}
+.step-title{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:700;color:var(--ink);margin-bottom:10px;line-height:1.1;}
+.step-sub{font-size:14px;color:var(--mid);line-height:1.7;max-width:580px;}
+
+/* CARDS SECTIONS */
+.section-card{background:var(--warm-white);border:1px solid var(--border);border-radius:10px;padding:28px 32px;margin-bottom:20px;}
+.card-title{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:var(--ink);margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+.card-title-icon{font-size:20px;}
+
+/* FORM ELEMENTS */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:18px;}
+.form-row-1{display:grid;grid-template-columns:1fr;gap:0;margin-bottom:18px;}
+.form-group{display:flex;flex-direction:column;gap:6px;}
+.form-group.span2{grid-column:1/-1;}
+.f-label{font-size:13px;font-weight:500;color:var(--ink);}
+.f-hint{font-size:11px;color:var(--mid);line-height:1.5;}
+.f-input,.f-select{padding:11px 14px;border:1.5px solid var(--border);border-radius:6px;font-family:'Outfit',sans-serif;font-size:14px;color:var(--ink);background:var(--parchment);outline:none;transition:border-color .2s,background .2s;width:100%;}
+.f-input:focus,.f-select:focus{border-color:var(--sage);background:white;}
+.input-wrap{position:relative;display:flex;align-items:center;}
+.input-wrap .f-input{padding-right:46px;}
+.input-unit{position:absolute;right:14px;font-size:12px;color:var(--mid);font-weight:500;pointer-events:none;}
+
+/* TOGGLE BUTTONS */
+.toggle-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;}
+.tog{padding:9px 18px;border:1.5px solid var(--border);border-radius:4px;background:var(--parchment);font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;color:var(--ink);}
+.tog:hover{border-color:var(--sage);}
+.tog.on{background:var(--ink);color:white;border-color:var(--ink);}
+
+/* INFO/WARNING BOXES */
+.box-info{background:var(--sage-light);border-left:3px solid var(--sage);padding:14px 18px;border-radius:0 6px 6px 0;margin-bottom:16px;}
+.box-info p{font-size:13px;color:var(--sage);line-height:1.65;}
+.box-warn{background:#FFF8E8;border-left:3px solid var(--gold);padding:14px 18px;border-radius:0 6px 6px 0;margin-bottom:12px;}
+.box-warn p{font-size:13px;color:#7A6020;line-height:1.65;}
+.box-danger{background:var(--rust-light);border-left:3px solid var(--rust);padding:14px 18px;border-radius:0 6px 6px 0;margin-bottom:12px;}
+.box-danger p{font-size:13px;color:var(--rust);line-height:1.65;}
+.box-slate{background:var(--slate-light);border-left:3px solid var(--slate);padding:14px 18px;border-radius:0 6px 6px 0;margin-bottom:12px;}
+.box-slate p{font-size:13px;color:var(--slate);line-height:1.65;}
+
+/* APPORT DISPLAY */
+.apport-display{background:linear-gradient(135deg,var(--ink) 0%,#2A2820 100%);border-radius:10px;padding:24px 28px;margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.ap-item{text-align:center;}
+.ap-label{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(253,250,245,.4);margin-bottom:8px;}
+.ap-value{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;color:var(--warm-white);}
+.ap-value.gold{color:var(--gold);}
+.ap-value.rust{color:#E07060;}
+
+/* CAPACITE DISPLAY */
+.capacite-box{background:var(--ink);border-radius:10px;padding:24px 28px;margin-top:8px;}
+.cap-title{font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(253,250,245,.4);margin-bottom:16px;}
+.cap-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(253,250,245,.08);}
+.cap-row:last-child{border-bottom:none;}
+.cap-key{font-size:13px;color:rgba(253,250,245,.6);}
+.cap-val{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:var(--warm-white);}
+.cap-val.good{color:#6EC98A;}
+.cap-val.warn{color:var(--gold);}
+.cap-val.bad{color:#E07060;}
+
+/* AIDES TABLE */
+.aides-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px;}
+.aide-item{background:var(--parchment);border:1px solid var(--border);border-radius:8px;padding:16px 18px;display:flex;gap:14px;align-items:flex-start;}
+.aide-item.eligible{border-color:rgba(92,107,82,.4);background:var(--sage-light);}
+.aide-item.maybe{border-color:rgba(184,145,58,.35);background:#FFF8E8;}
+.aide-item.ineligible{opacity:.45;}
+.aide-status{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;margin-top:2px;}
+.aide-status.ok{background:var(--sage);color:white;}
+.aide-status.maybe{background:var(--gold);color:white;}
+.aide-status.no{background:var(--mid);color:white;}
+.aide-body{flex:1;}
+.aide-name{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:3px;}
+.aide-desc{font-size:12px;color:var(--mid);line-height:1.6;}
+.aide-amount{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:700;color:var(--sage);white-space:nowrap;}
+
+/* COMPARATIF TABLE */
+.comp-table-wrap{overflow-x:auto;margin-top:16px;}
+.comp-table{width:100%;border-collapse:collapse;}
+.comp-table th{font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--mid);padding:12px 16px;text-align:right;border-bottom:2px solid var(--border);}
+.comp-table th:first-child{text-align:left;}
+.comp-table td{padding:12px 16px;font-size:13px;color:var(--ink);border-bottom:1px solid var(--border);text-align:right;vertical-align:middle;}
+.comp-table td:first-child{text-align:left;color:var(--mid);font-size:12px;}
+.comp-table tr:last-child td{border-bottom:none;font-weight:600;font-size:14px;padding-top:16px;}
+.badge-ok{background:var(--sage-light);color:var(--sage);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+.badge-warn{background:#FFF8E8;color:#7A6020;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+.badge-no{background:var(--rust-light);color:var(--rust);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+.col-ancien{color:var(--ink);}
+.col-travaux{color:var(--slate);}
+.col-neuf{color:var(--sage);}
+
+/* TIMELINE */
+.timeline-wrap{margin-top:16px;display:flex;flex-direction:column;gap:14px;}
+.tl-row{display:flex;align-items:center;gap:12px;}
+.tl-yr{font-size:12px;font-weight:600;color:var(--mid);width:52px;text-align:right;flex-shrink:0;}
+.tl-track{flex:1;height:32px;background:var(--parchment);border-radius:4px;overflow:hidden;position:relative;border:1px solid var(--border);}
+.tl-fill{height:100%;display:flex;align-items:center;padding:0 12px;font-size:12px;font-weight:600;color:white;border-radius:3px;transition:width 1.2s cubic-bezier(.16,1,.3,1);}
+.tl-buy{background:linear-gradient(90deg,var(--sage) 0%,#7A9A6A 100%);}
+.tl-rent{background:linear-gradient(90deg,var(--rust) 0%,#C05540 100%);}
+.tl-amount{font-size:12px;font-weight:500;color:var(--ink);width:100px;text-align:right;flex-shrink:0;}
+
+/* RESULTS */
+.results-hero{background:var(--ink);border-radius:12px;padding:40px;margin-bottom:24px;position:relative;overflow:hidden;}
+.results-hero::before{content:'';position:absolute;bottom:-60px;right:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(184,145,58,.2) 0%,transparent 65%);}
+.r-eyebrow{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:12px;}
+.r-headline{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;color:var(--warm-white);line-height:1.3;max-width:600px;margin-bottom:24px;}
+.r-chips{display:flex;gap:16px;flex-wrap:wrap;}
+.r-chip{display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(253,250,245,.65);}
+.r-chip-icon{font-size:16px;}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.kpi{background:var(--warm-white);border:1px solid var(--border);border-radius:10px;padding:20px 22px;}
+.kpi-lbl{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--mid);margin-bottom:8px;}
+.kpi-val{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;color:var(--ink);margin-bottom:3px;}
+.kpi-val.pos{color:var(--sage);}
+.kpi-val.neg{color:var(--rust);}
+.kpi-val.neu{color:var(--slate);}
+.kpi-sub{font-size:11px;color:var(--mid);}
+
+/* LEAD */
+.lead-box{background:linear-gradient(135deg,var(--gold-pale) 0%,#EAD8A8 100%);border:1px solid rgba(184,145,58,.3);border-radius:12px;padding:36px;display:flex;gap:32px;align-items:center;margin-bottom:20px;}
+.lead-icon{font-size:52px;flex-shrink:0;}
+.lead-body{flex:1;}
+.lead-title{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;color:var(--ink);margin-bottom:8px;}
+.lead-sub{font-size:13px;color:var(--sage);line-height:1.7;margin-bottom:18px;}
+.lead-form{display:flex;gap:10px;}
+.lead-input{flex:1;padding:12px 16px;border:1.5px solid rgba(184,145,58,.35);border-radius:4px;font-family:'Outfit',sans-serif;font-size:14px;background:white;outline:none;}
+.lead-btn{padding:12px 24px;background:var(--ink);color:white;border:none;border-radius:4px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .2s;}
+.lead-btn:hover{background:var(--sage);}
+
+/* NAV BUTTONS */
+.step-nav{display:flex;justify-content:space-between;align-items:center;margin-top:36px;padding-top:28px;border-top:1px solid var(--border);}
+.btn-back{padding:12px 24px;border:1.5px solid var(--border);border-radius:4px;background:transparent;font-family:'Outfit',sans-serif;font-size:14px;font-weight:500;cursor:pointer;color:var(--ink);transition:all .2s;}
+.btn-back:hover{border-color:var(--ink);}
+.btn-fwd{padding:14px 34px;background:var(--ink);color:white;border:none;border-radius:4px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:10px;}
+.btn-fwd:hover{background:var(--sage);}
+.btn-reset{padding:12px 24px;border:1.5px solid var(--border);border-radius:4px;background:transparent;font-family:'Outfit',sans-serif;font-size:13px;cursor:pointer;color:var(--mid);transition:all .2s;}
+.btn-reset:hover{border-color:var(--ink);color:var(--ink);}
+
+/* ========== PAGE GUIDE ========== */
+.guide-page{background:var(--parchment);padding:60px 48px;}
+.guide-inner{max-width:1000px;margin:0 auto;}
+.guide-header{text-align:center;margin-bottom:60px;}
+.guide-header h1{font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:700;color:var(--ink);margin-bottom:16px;}
+.guide-header p{font-size:16px;color:var(--mid);max-width:560px;margin:0 auto;line-height:1.7;}
+.guide-tabs{display:flex;gap:8px;margin-bottom:40px;flex-wrap:wrap;}
+.gtab{padding:10px 22px;border:1.5px solid var(--border);border-radius:4px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;cursor:pointer;background:var(--warm-white);color:var(--mid);transition:all .2s;}
+.gtab.active,.gtab:hover{background:var(--ink);color:white;border-color:var(--ink);}
+.guide-content{display:none;}
+.guide-content.active{display:block;}
+.guide-section{background:var(--warm-white);border:1px solid var(--border);border-radius:10px;padding:32px;margin-bottom:20px;}
+.gs-title{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;margin-bottom:20px;color:var(--ink);}
+.steps-list{display:flex;flex-direction:column;gap:0;}
+.guide-step{display:flex;gap:20px;padding:20px 0;border-bottom:1px solid var(--border);}
+.guide-step:last-child{border-bottom:none;}
+.gs-num{width:40px;height:40px;border-radius:50%;background:var(--ink);color:white;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;flex-shrink:0;}
+.gs-body{flex:1;}
+.gs-name{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:6px;}
+.gs-desc{font-size:13px;color:var(--mid);line-height:1.7;}
+.frais-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px;}
+.frais-card{background:var(--parchment);border:1px solid var(--border);border-radius:8px;padding:18px;}
+.frais-label{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--mid);margin-bottom:8px;}
+.frais-amount{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--ink);margin-bottom:4px;}
+.frais-note{font-size:11px;color:var(--mid);line-height:1.5;}
+.avantages-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px;}
+.av-card{padding:18px;border-radius:8px;}
+.av-card.pro{background:var(--sage-light);border:1px solid rgba(92,107,82,.3);}
+.av-card.con{background:var(--rust-light);border:1px solid rgba(160,65,42,.2);}
+.av-title{font-size:13px;font-weight:700;margin-bottom:10px;}
+.av-card.pro .av-title{color:var(--sage);}
+.av-card.con .av-title{color:var(--rust);}
+.av-list{list-style:none;display:flex;flex-direction:column;gap:6px;}
+.av-list li{font-size:12px;color:var(--ink);line-height:1.5;padding-left:16px;position:relative;}
+.av-list li::before{content:'';position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;}
+.av-card.pro .av-list li::before{background:var(--sage);}
+.av-card.con .av-list li::before{background:var(--rust);}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .nav{padding:14px 20px;}
+  .nav-links{display:none;}
+  .hero,.scenarios-section{padding-left:20px;padding-right:20px;}
+  .transp-steps{grid-template-columns:1fr 1fr;}
+  .scenario-grid{grid-template-columns:1fr;}
+  .sim-container{padding:28px 16px;}
+  .progress-track{gap:0;padding:16px;}
+  .prog-label{display:none;}
+  .form-row,.form-row-3{grid-template-columns:1fr;}
+  .kpi-row{grid-template-columns:1fr 1fr;}
+  .lead-box{flex-direction:column;gap:16px;}
+  .lead-form{flex-direction:column;}
+  .guide-page{padding:32px 20px;}
+  .frais-grid,.avantages-grid{grid-template-columns:1fr;}
+  .apport-display{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="logo">Immo<span>Pilot</span></div>
+  <div class="nav-links">
+    <div class="nav-link active" onclick="showPage('home')">Accueil</div>
+    <div class="nav-link" onclick="showPage('sim')">Simulateur</div>
+    <div class="nav-link" onclick="showPage('guide')">Guide d'achat</div>
+  </div>
+  <div class="nav-cta" onclick="showPage('sim')">Lancer ma simulation →</div>
+</nav>
+
+<!-- ============ PAGE ACCUEIL ============ -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-eyebrow"><span></span>Outil gratuit · 100% indépendant · Sans engagement</div>
+      <h1>Prenez les <em>meilleures</em><br>décisions immobilières</h1>
+      <p class="hero-sub">Le premier simulateur qui analyse vraiment votre situation complète — aides, taux, charges, rentabilité — et vous dit la vérité sur chaque option.</p>
+
+      <div class="transparency">
+        <div class="transparency-title">🔍 Comment ça fonctionne — en toute transparence</div>
+        <div class="transp-steps">
+          <div class="transp-step">
+            <div class="t-num">1</div>
+            <div class="t-label">Votre bilan personnel & financier</div>
+          </div>
+          <div class="t-sep">→</div>
+          <div class="transp-step">
+            <div class="t-num">2</div>
+            <div class="t-label">Votre projet & les aides disponibles</div>
+          </div>
+          <div class="t-sep">→</div>
+          <div class="transp-step">
+            <div class="t-num">3</div>
+            <div class="t-label">Charges, frais & hypothèses marché</div>
+          </div>
+          <div class="t-sep">→</div>
+          <div class="transp-step">
+            <div class="t-num">4</div>
+            <div class="t-label">Résultats chiffrés & accompagnement</div>
+          </div>
+        </div>
+        <div class="transparency-note">
+          🔒 <strong>Vos données restent dans votre navigateur.</strong> Nous ne les stockons pas. À la fin, vous pouvez choisir d'être mis en contact avec un courtier partenaire — c'est gratuit, sans engagement, et uniquement si vous le souhaitez. C'est comme ça qu'on finance cet outil.
+        </div>
+      </div>
+
+      <div class="section-eyebrow" style="color:rgba(184,145,58,.7);">Choisissez votre situation</div>
+      <div class="section-title">Quel est votre projet ?</div>
+      <div class="scenario-grid" id="homeScenarioGrid">
+        <div class="scenario-card selected" onclick="selectHomeScenario(this,'rp')" data-s="rp">
+          <div class="sc-icon">🏠</div>
+          <div class="sc-title">Résidence Principale</div>
+          <div class="sc-desc">J'achète pour y habiter. Ancien, neuf ou avec travaux. Comparaison avec rester locataire.</div>
+        </div>
+        <div class="scenario-card" onclick="selectHomeScenario(this,'locatif')" data-s="locatif">
+          <div class="sc-icon">📈</div>
+          <div class="sc-title">Investissement Locatif</div>
+          <div class="sc-desc">Rendement net, cashflow mensuel, fiscalité LMNP / nu propriétaire / Pinel.</div>
+        </div>
+        <div class="scenario-card" onclick="selectHomeScenario(this,'revente')" data-s="revente">
+          <div class="sc-icon">🔄</div>
+          <div class="sc-title">Achat–Revente</div>
+          <div class="sc-desc">Je veux calculer la plus-value réelle après tous les frais, impôts et travaux.</div>
+        </div>
+        <div class="scenario-card" onclick="selectHomeScenario(this,'compare')" data-s="compare">
+          <div class="sc-icon">⚖️</div>
+          <div class="sc-title">Comparer Achat vs Location</div>
+          <div class="sc-desc">Sur quelle durée l'achat devient-il réellement plus rentable que louer ?</div>
+        </div>
+      </div>
+      <button class="hero-btn" onclick="startSim()">Lancer ma simulation gratuite →</button>
+    </div>
+  </div>
+  <div class="scenarios-section" style="background:var(--ink);padding-top:0;padding-bottom:0;height:0;"></div>
+</div>
+
+<!-- ============ PAGE SIMULATEUR ============ -->
+<div class="page" id="page-sim">
+  <div class="sim-page">
+    <div class="sim-container">
+
+      <!-- PROGRESS -->
+      <div class="progress-track">
+        <div class="prog-item active" id="pi1" onclick="tryGoStep(1)">
+          <div class="prog-dot">1</div>
+          <div class="prog-label">Bilan personnel</div>
+        </div>
+        <div class="prog-line" id="pl1"></div>
+        <div class="prog-item" id="pi2" onclick="tryGoStep(2)">
+          <div class="prog-dot">2</div>
+          <div class="prog-label">Situation financière</div>
+        </div>
+        <div class="prog-line" id="pl2"></div>
+        <div class="prog-item" id="pi3" onclick="tryGoStep(3)">
+          <div class="prog-dot">3</div>
+          <div class="prog-label">Votre projet</div>
+        </div>
+        <div class="prog-line" id="pl3"></div>
+        <div class="prog-item" id="pi4" onclick="tryGoStep(4)">
+          <div class="prog-dot">4</div>
+          <div class="prog-label">Charges & marché</div>
+        </div>
+        <div class="prog-line" id="pl4"></div>
+        <div class="prog-item" id="pi5">
+          <div class="prog-dot">5</div>
+          <div class="prog-label">Résultats</div>
+        </div>
+      </div>
+
+      <!-- STEP 1 : BILAN PERSONNEL -->
+      <div class="step-content active" id="s1">
+        <div class="step-header">
+          <div class="step-eyebrow">Étape 1 — Bilan personnel</div>
+          <h2 class="step-title">Parlez-nous de votre situation</h2>
+          <p class="step-sub">On commence par comprendre qui vous êtes et ce que vous avez aujourd'hui — sans jugement, pour des calculs précis.</p>
+        </div>
+
+        <div class="section-card">
+          <div class="card-title"><span class="card-title-icon">👤</span>Situation personnelle</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="f-label">Situation actuelle de logement</label>
+              <select class="f-select" id="sit_log" onchange="updateBilan()">
+                <option value="locataire">Locataire</option>
+                <option value="proprio">Déjà propriétaire</option>
+                <option value="gratuit">Hébergé(e) gratuitement</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="f-label">Situation familiale</label>
+              <select class="f-select" id="sit_fam">
+                <option value="seul">Seul(e)</option>
+                <option value="couple">En couple</option>
+                <option value="famille1">Famille — 1 enfant</option>
+                <option value="famille2">Famille — 2 enfants</option>
+                <option value="famille3">Famille — 3 enfants ou +</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row" id="bloc_loyer_actuel">
+            <div class="form-group">
+              <label class="f-label">Loyer actuel (hors charges)</label>
+              <div class="input-wrap"><input type="number" class="f-input" id="loyer_actuel" value="950" oninput="updateBilan()"><span class="input-unit">€/mois</span></div>
+            </div>
+            <div class="form-group">
+              <label class="f-label">Charges locatives (eau, ordures…)</label>
+              <div class="input-wrap"><input type="number" class="f-input" id="charges_loc" value="80"><span class="input-unit">€/mois</span></div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="f-label">Électricité + gaz estimé</label>
+              <div class="input-wrap"><input type="number" class="f-input" id="elec_gaz" value="120"><span class="input-unit">€/mois</span></div>
+            </div>
+            <div class="form-group">
+              <label class="f-label">Internet + assurance habitation</label>
+              <div class="input-wrap"><input type="number" class="f-input" id="autres_charges" value="60"><span class="input-unit">€/mois</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="card-title"><span class="card-title-icon">💰</span>Votre épargne disponible</div>
+          <div class="box-info"><p>💡 On va séparer votre épargne en deux : une <strong>réserve de sécurité</strong> (à ne jamais toucher) et votre <strong>apport mobilisable</strong> pour le projet. C'est une règle fondamentale que les banques apprécient aussi.</p></div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="f-label">Épargne totale disponible</label>
+              <div class="input-wrap"><input type="number" class="f-input" id="epargne_totale" value="75000" oninput="updateBilan()"><span class="input-unit">€</span></div>
+            </div>
+            <div class="form-group">
+              <label class="f-label">Réserve de sécurité souhaitée</label>
+              <select class="f-select" id="reserve_mois" onchange="updateBilan()">
+                <option value="3">3 mois de salaire (minimum)</option>
+                <option value="6" selected>6 mois de salaire (recommandé)</option>
+                <option value="12">12 mois de salaire (prudent)</option>
+              </select>
+            </div>
+          </div>
+          <div class="apport-display" id="apport_display">
+            <div class="ap-item"><div class="ap-label">Épargne totale</div><div class="ap-value" id="ap_total">75 000 €</div></div>
+            <div class="ap-item"><div class="ap-label">Réserve sécurité</div><div class="ap-value rust" id="ap_reserve">— €</div></div>
+            <div class="ap-item"><div class="ap-label">Apport mobilisable</div><div class="ap-value gold" id="ap_mobilisable">— €</div></div>
+          </div>
+        </div>
+
+        <div class="step-nav">
+          <div></div>
+          <button class="btn-fwd" onclick="goStep(2)">Situation financière →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2 : SITUATION FINANCIERE -->
+      <div class="step-content" id="s2">
+        <div class="step-header">
+          <div class="step-eyebrow">Étape 2 — Situation financière</div>
+          <h2 class="step-title">Vos revenus & charges</h2>
+          <p class="step-sub">Ces données permettent de calculer votre capacité d'emprunt réelle et les aides auxquelles vous pouvez prétendre.</p>
+        </div>
+
+        <div class="section-card">
+          <div class="card-title"><span class="card-title-icon">💶</span>Revenus du foyer</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="f-label">Achat seul ou à deux ?</label>
+              <div class="toggle-row">
+                <button class="tog on" onclick="toggleAchat(this,'seul')">Seul(e)</button>
+                <button class="tog" onclick="toggleAchat(this,'deux')">À deux</button>
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="f-label">Revenu net mensuel (personne 1)</label>
+              <div class="input-wrap"><input type="number" class="f-input" id="rev1" value="3200" oninput="updateCapacite()"><span class="input-unit">€/mois</span></div>
+            </div>
+            <div class="form-group" id="bloc_rev2" style="opacity:.4;pointer-events:none;">
+              <label class="f-label">Revenu net mensuel (personne 2)</label>
+              <div class="input-wrap"><input type="number" class="f-input" id="rev2" value="2400" oninput="updateCapacite()"><span class="input-unit">€/mois</span></div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="f-label">Autres revenus réguliers</label>
+              <div class="input-wrap"><input type="number" class="f-input" id="autres_rev" value="0" oninput="updateCapacite()"><span class="input-unit">€/mois</span></div>
+              <span class="f-hint">Primes, pensions, loyers perçus…</span>
+            </div>
+            <div class="form-group">
+              <label class="f-label">Revenus fiscaux de référence (N-2)</label>
+              <div class="input-wrap"><input type="number" class="f-input" id="rev_fiscal" value="38000"><span class="input-unit">€/an</span></div>
+              <span class="f-hint">Sur votre avis d'imposition — pour éligibilité PTZ</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="card-title"><span class="card-title-icon">📋</span>Charges fixes & crédits en cours</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="f-label">Crédits en cours (voiture, conso…)</label>
+              <div class="input-wrap"><input type="number" class="f-input" id="credits_cours" value="0" oninput="updateCapacite()"><span class="input-unit">€/mois</span></div>
+            </div>
+            <div class="form-group">
+              <label class="f-label">Pension alimentaire versée</label>
+              <div class="input-wrap"><input type="number" class="f-input" id="pension" value="0" oninput="updateCapacite()"><span class="input-unit">€/mois</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="card-title"><span class="card-title-icon">🏢</span>Situation professionnelle</div>
+          <div class="box-info"><p>💡 Votre statut détermine les <strong>prêts aidés auxquels vous avez droit</strong> : Action Logement, prêt fonctionnaire, CASDEN… Cela peut représenter 30 000 à 50 000 € supplémentaires à taux très bas.</p></div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="f-label">Employeur (personne 1)</label>
+              <select class="f-select" id="emploi1" onchange="updateAides()">
+                <option value="prive_gros">Entreprise privée (+10 salariés)</option>
+                <option value="prive_petit">Entreprise privée (-10 salariés)</option>
+                <option value="fp_etat">Fonction publique — État</option>
+                <option value="fp_terr">Fonction publique — Territoriale</option>
+                <option value="fp_hosp">Fonction publique — Hospitalière</option>
+                <option value="independant">Indépendant / Auto-entrepreneur</option>
+                <option value="autre">Autre</option>
+              </select>
+            </div>
+            <div class="form-group" id="bloc_emploi2" style="opacity:.4;pointer-events:none;">
+              <label class="f-label">Employeur (personne 2)</label>
+              <select class="f-select" id="emploi2" onchange="updateAides()">
+                <option value="prive_gros">Entreprise privée (+10 salariés)</option>
+                <option value="prive_petit">Entreprise privée (-10 salariés)</option>
+                <option value="fp_etat">Fonction publique — État</option>
+                <option value="fp_terr">Fonction publique — Territoriale</option>
+                <option value="fp_hosp">Fonction publique — Hospitalière</option>
+                <option value="independant">Indépendant / Auto-entrepreneur</option>
+                <option value="autre">Autre</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="f-label">Primo-accédant ?</label>
+              <div class="toggle-row">
+                <button class="tog on" id="tog_primo_oui" onclick="togglePrimo(true)">✅ Oui</button>
+                <button class="tog" id="tog_primo_non" onclick="togglePrimo(false)">Non</button>
+              </div>
+              <span class="f-hint">N'avoir pas été propriétaire de sa RP depuis 2 ans</span>
+            </div>
+            <div class="form-group">
+              <label class="f-label">Votre employeur propose-t-il un prêt immobilier employeur ?</label>
+              <div class="toggle-row">
+                <button class="tog" onclick="toggleTog(this,'pret_emploi')">Oui</button>
+                <button class="tog on" onclick="toggleTog(this,'pret_emploi')">Non</button>
+                <button class="tog" onclick="toggleTog(this,'pret_emploi')">Je ne sais pas</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="card-title"><span class="card-title-icon">⚡</span>Votre capacité d'emprunt estimée</div>
+          <div class="capacite-box" id="capacite_box">
+            <div class="cap-title">Estimation sur la base de vos revenus</div>
+            <div class="cap-row"><span class="cap-key">Revenus nets cumulés</span><span class="cap-val" id="cap_revenus">3 200 €/mois</span></div>
+            <div class="cap-row"><span class="cap-key">Charges fixes</span><span class="cap-val" id="cap_charges">0 €/mois</span></div>
+            <div class="cap-row"><span class="cap-key">Taux d'endettement actuel</span><span class="cap-val good" id="cap_endett_actuel">0%</span></div>
+            <div class="cap-row"><span class="cap-key">Mensualité max disponible (35%)</span><span class="cap-val" id="cap_mensmax">1 120 €/mois</span></div>
+            <div class="cap-row"><span class="cap-key">Capacité d'emprunt estimée (20 ans)</span><span class="cap-val good" id="cap_emprunt">189 000 — 215 000 €</span></div>
+          </div>
+        </div>
+
+        <div class="step-nav">
+          <button class="btn-back" onclick="goStep(1)">← Retour</button>
+          <button class="btn-fwd" onclick="goStep(3)">Votre projet →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3 : PROJET -->
+      <div class="step-content" id="s3">
+        <div class="step-header">
+          <div class="step-eyebrow">Étape 3 — Votre projet</div>
+          <h2 class="step-title">Définissez votre projet</h2>
+          <p class="step-sub">Choisissez votre type de projet. Les questions et les aides s'adaptent automatiquement.</p>
+        </div>
+
+        <!-- TYPE PROJET -->
+        <div class="section-card">
+          <div class="card-title"><span class="card-title-icon">🎯</span>Type de projet</div>
+          <div class="toggle-row">
+            <button class="tog on" id="tp_rp" onclick="setProjet('rp')">🏠 Résidence Principale</button>
+            <button class="tog" id="tp_loc" onclick="setProjet('loc')">📈 Investissement Locatif</button>
+            <button class="tog" id="tp_rev" onclick="setProjet('rev')">🔄 Achat–Revente</button>
+            <button class="tog" id="tp_cmp" onclick="setProjet('cmp')">⚖️ Comparer Achat/Location</button>
+          </div>
+        </div>
+
+        <!-- BLOC RP -->
+        <div id="bloc_rp">
+          <div class="section-card">
+            <div class="card-title"><span class="card-title-icon">📍</span>Le bien visé</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="f-label">Type d'achat</label>
+                <div class="toggle-row">
+                  <button class="tog on" id="tb_ancien" onclick="setTypeBien('ancien')">🏚️ Ancien</button>
+                  <button class="tog" id="tb_travaux" onclick="setTypeBien('travaux')">🔨 Ancien + travaux</button>
+                  <button class="tog" id="tb_neuf" onclick="setTypeBien('neuf')">🏗️ Neuf VEFA</button>
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="f-label">Code postal du bien visé</label>
+                <input type="text" class="f-input" id="code_postal" value="69000" placeholder="ex: 75011" oninput="detectZonePTZ()">
+                <span class="f-hint" id="zone_ptz_label">Zone PTZ : B1 (détectée automatiquement)</span>
+              </div>
+              <div class="form-group">
+                <label class="f-label">Prix estimé ou budget max</label>
+                <div class="input-wrap"><input type="number" class="f-input" id="prix_bien" value="240000" oninput="updateComparatif()"><span class="input-unit">€</span></div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="f-label">Surface souhaitée</label>
+                <div class="input-wrap"><input type="number" class="f-input" id="surface" value="65"><span class="input-unit">m²</span></div>
+              </div>
+              <div class="form-group">
+                <label class="f-label">Durée de détention prévue</label>
+                <div class="input-wrap"><input type="number" class="f-input" id="duree_det" value="8" min="1" max="30" oninput="updateComparatif()"><span class="input-unit">ans</span></div>
+              </div>
+            </div>
+
+            <!-- TRAVAUX -->
+            <div id="bloc_travaux_detail" style="display:none;">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="f-label">Budget travaux estimé</label>
+                  <div class="input-wrap"><input type="number" class="f-input" id="budget_travaux" value="25000" oninput="updateComparatif()"><span class="input-unit">€</span></div>
+                </div>
+                <div class="form-group">
+                  <label class="f-label">Nature principale des travaux</label>
+                  <select class="f-select" id="nature_travaux" onchange="updateWarnings()">
+                    <option value="renov_energ">Rénovation énergétique (isolation, chauffage…)</option>
+                    <option value="renov_struct">Rénovation structurelle / aménagement</option>
+                    <option value="mixte">Les deux</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="f-label">DPE actuel du bien</label>
+                  <select class="f-select" id="dpe">
+                    <option value="inconnu">Inconnu</option>
+                    <option value="A">A</option><option value="B">B</option><option value="C">C</option>
+                    <option value="D">D</option><option value="E">E</option>
+                    <option value="F">F — Passoire thermique</option>
+                    <option value="G">G — Passoire thermique</option>
+                  </select>
+                </div>
+              </div>
+              <div class="box-warn" id="warn_ptz_travaux">
+                <p>⚠️ <strong>PTZ Travaux — Condition clé :</strong> Pour être éligible, les travaux doivent représenter au minimum <strong>25% du coût total</strong> de l'opération (achat + travaux). Il s'agit principalement de <strong>rénovation énergétique</strong>. Les travaux purement esthétiques ne sont généralement pas éligibles. Vérifiez avec un professionnel.</p>
+              </div>
+            </div>
+
+            <!-- ZONE PRIORITAIRE -->
+            <div id="bloc_zone_prio" style="display:none;">
+              <div class="box-danger">
+                <p>⚠️ <strong>Zone prioritaire détectée (ANRU/QPV potentiel) — Lisez attentivement :</strong><br><br>
+                Les avantages fiscaux dans ces zones (TVA 5,5%, abattements) existent parce que la commune cherche à <strong>redynamiser un quartier en difficulté</strong>. Ce signal est à double lecture :<br><br>
+                ✅ La collectivité investit dans ce secteur<br>
+                ⚠️ Cette redynamisation prend <strong>10 à 20 ans</strong>, ou ne se produit <strong>pas du tout</strong><br><br>
+                Des biens neufs achetés en zone prioritaire ont <strong>perdu 3 à 8% de valeur</strong> sur 10 ans dans des quartiers qui n'ont pas décollé. L'économie fiscale initiale peut être <strong>totalement effacée</strong> par la perte de valeur à la revente.<br><br>
+                👉 <strong>Comparez impérativement</strong> le prix au m² du neuf avec les biens de 10-15 ans dans le même secteur, et regardez l'évolution des prix sur 10 ans (DVF, données publiques gratuites).</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="card-title"><span class="card-title-icon">🏦</span>Financement</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="f-label">Taux d'intérêt</label>
+                <div class="input-wrap"><input type="number" class="f-input" id="taux_credit" value="3.45" step="0.05" oninput="updateComparatif()"><span class="input-unit">%</span></div>
+                <span class="f-hint">Taux moyen marché actuel : ~3,4–3,7%</span>
+              </div>
+              <div class="form-group">
+                <label class="f-label">Durée du crédit</label>
+                <div class="toggle-row">
+                  <button class="tog" onclick="setDureeCredit(15,this)">15 ans</button>
+                  <button class="tog on" onclick="setDureeCredit(20,this)">20 ans</button>
+                  <button class="tog" onclick="setDureeCredit(25,this)">25 ans</button>
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="f-label">Assurance emprunteur (TAEA)</label>
+                <div class="input-wrap"><input type="number" class="f-input" id="taux_assurance" value="0.25" step="0.01"><span class="input-unit">%</span></div>
+                <span class="f-hint">Contrat bancaire ~0,3% · Délégation ~0,15–0,25%</span>
+              </div>
+              <div class="form-group">
+                <label class="f-label">Frais de notaire</label>
+                <div class="toggle-row">
+                  <button class="tog on" id="fn_standard" onclick="setFraisNotaire('standard',this)">Standard</button>
+                  <button class="tog" id="fn_offerts" onclick="setFraisNotaire('offerts',this)">Offerts promoteur</button>
+                </div>
+                <span class="f-hint" id="fn_label">Ancien : ~8% · Neuf : ~2,5%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- AIDES -->
+          <div class="section-card">
+            <div class="card-title"><span class="card-title-icon">🎁</span>Aides & prêts aidés détectés</div>
+            <div class="box-warn">
+              <p>⚠️ <strong>Information importante :</strong> Toutes les aides ci-dessous sont indiquées <strong>à titre indicatif</strong>. Elles sont garanties par l'État mais <strong>régulièrement modifiées</strong> par les lois de finances. Montants, zones et conditions peuvent avoir évolué. Un courtier partenaire peut vérifier votre éligibilité réelle gratuitement.</p>
+            </div>
+            <div class="aides-grid" id="aides_list">
+              <!-- Généré par JS -->
+            </div>
+          </div>
+
+          <!-- COMPARATIF -->
+          <div class="section-card">
+            <div class="card-title"><span class="card-title-icon">📊</span>Comparatif Ancien vs Neuf — votre situation</div>
+            <div class="comp-table-wrap">
+              <table class="comp-table">
+                <thead>
+                  <tr>
+                    <th>Poste</th>
+                    <th class="col-ancien">🏚️ Ancien</th>
+                    <th class="col-travaux">🔨 Ancien + travaux</th>
+                    <th class="col-neuf">🏗️ Neuf VEFA</th>
+                  </tr>
+                </thead>
+                <tbody id="comp_tbody"><!-- JS --></tbody>
+              </table>
+            </div>
+            <div class="box-danger" style="margin-top:16px;">
+              <p>⚠️ <strong>Achat en zone prioritaire (TVA 5,5%, ANRU) — Obligations de résidence :</strong> Vous devez occuper le bien en résidence principale pendant <strong>6 à 10 ans minimum</strong>. En cas de revente anticipée, vous pouvez être tenu de <strong>rembourser le différentiel de TVA à l'État</strong> (14,5% du prix). La mise en location est souvent interdite pendant cette période. Si votre situation est susceptible d'évoluer (mobilité pro, famille…), <strong>pesez sérieusement cette contrainte</strong>.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOC LOCATIF -->
+        <div id="bloc_loc" style="display:none;">
+          <div class="section-card">
+            <div class="card-title"><span class="card-title-icon">📈</span>L'investissement locatif</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="f-label">Type de bien</label>
+                <select class="f-select" id="loc_type">
+                  <option value="studio">Studio / T1</option>
+                  <option value="t2" selected>T2</option>
+                  <option value="t3">T3</option>
+                  <option value="maison">Maison</option>
+                  <option value="immeuble">Immeuble de rapport</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="f-label">Régime fiscal</label>
+                <select class="f-select" id="loc_regime">
+                  <option value="nu_micro">Nu — Micro-foncier (abattement 30%)</option>
+                  <option value="nu_reel">Nu — Régime réel</option>
+                  <option value="lmnp_micro">LMNP — Micro-BIC (abattement 50%)</option>
+                  <option value="lmnp_reel" selected>LMNP — Régime réel (amortissements)</option>
+                  <option value="pinel">Pinel / Denormandie</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="f-label">Prix d'achat</label>
+                <div class="input-wrap"><input type="number" class="f-input" id="loc_prix" value="180000"><span class="input-unit">€</span></div>
+              </div>
+              <div class="form-group">
+                <label class="f-label">Loyer mensuel estimé</label>
+                <div class="input-wrap"><input type="number" class="f-input" id="loc_loyer" value="750"><span class="input-unit">€/mois</span></div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="f-label">Taux de vacance locative</label>
+                <div class="input-wrap"><input type="number" class="f-input" id="loc_vacance" value="5" step="0.5"><span class="input-unit">%</span></div>
+              </div>
+              <div class="form-group">
+                <label class="f-label">Gestion agence ?</label>
+                <div class="toggle-row">
+                  <button class="tog" onclick="toggleTog(this,'gestion_agence')">Oui (~8%)</button>
+                  <button class="tog on" onclick="toggleTog(this,'gestion_agence')">Non (auto-gestion)</button>
+                </div>
+              </div>
+            </div>
+            <div class="box-info"><p>💡 Le LMNP régime réel est souvent le plus avantageux : il permet d'amortir le bien et le mobilier, réduisant voire annulant la fiscalité sur les loyers pendant de nombreuses années. À vérifier avec un comptable.</p></div>
+          </div>
+        </div>
+
+        <!-- BLOC REVENTE -->
+        <div id="bloc_rev" style="display:none;">
+          <div class="section-card">
+            <div class="card-title"><span class="card-title-icon">🔄</span>Simulation Achat–Revente</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="f-label">Prix d'achat</label>
+                <div class="input-wrap"><input type="number" class="f-input" id="rev_achat" value="220000"><span class="input-unit">€</span></div>
+              </div>
+              <div class="form-group">
+                <label class="f-label">Budget travaux</label>
+                <div class="input-wrap"><input type="number" class="f-input" id="rev_travaux" value="40000"><span class="input-unit">€</span></div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="f-label">Prix de revente espéré</label>
+                <div class="input-wrap"><input type="number" class="f-input" id="rev_prix" value="320000"><span class="input-unit">€</span></div>
+              </div>
+              <div class="form-group">
+                <label class="f-label">Durée avant revente</label>
+                <select class="f-select" id="rev_duree">
+                  <option value="1">Moins de 2 ans</option>
+                  <option value="3" selected>2 à 5 ans</option>
+                  <option value="7">5 à 10 ans</option>
+                  <option value="15">Plus de 10 ans</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:16px;">
+              <label class="f-label">Résidence principale pendant les travaux ?</label>
+              <div class="toggle-row">
+                <button class="tog on" onclick="toggleTog(this,'rp_pendant')">Oui (exonération PLV potentielle)</button>
+                <button class="tog" onclick="toggleTog(this,'rp_pendant')">Non (imposition PLV)</button>
+              </div>
+              <span class="f-hint">Habiter le bien comme RP pendant les travaux peut exonérer de la plus-value immobilière à la revente.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOC COMPARAISON -->
+        <div id="bloc_cmp" style="display:none;">
+          <div class="section-card">
+            <div class="card-title"><span class="card-title-icon">⚖️</span>Paramètres de la comparaison</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="f-label">Prix du bien à acheter</label>
+                <div class="input-wrap"><input type="number" class="f-input" id="cmp_prix" value="280000"><span class="input-unit">€</span></div>
+              </div>
+              <div class="form-group">
+                <label class="f-label">Durée de comparaison</label>
+                <div class="toggle-row">
+                  <button class="tog" onclick="setDureeCmp(5,this)">5 ans</button>
+                  <button class="tog on" onclick="setDureeCmp(10,this)">10 ans</button>
+                  <button class="tog" onclick="setDureeCmp(20,this)">20 ans</button>
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="f-label">Évolution prix immo / an</label>
+                <div class="input-wrap"><input type="number" class="f-input" id="cmp_evol_immo" value="1.5" step="0.1"><span class="input-unit">%</span></div>
+              </div>
+              <div class="form-group">
+                <label class="f-label">Rendement épargne alternative</label>
+                <div class="input-wrap"><input type="number" class="f-input" id="cmp_epargne" value="3.5" step="0.1"><span class="input-unit">%</span></div>
+                <span class="f-hint">Si vous placiez votre apport en ETF / assurance-vie</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-nav">
+          <button class="btn-back" onclick="goStep(2)">← Retour</button>
+          <button class="btn-fwd" onclick="goStep(4)">Charges & marché →</button>
+        </div>
+      </div>
+
+      <!-- STEP 4 : CHARGES -->
+      <div class="step-content" id="s4">
+        <div class="step-header">
+          <div class="step-eyebrow">Étape 4 — Charges & hypothèses</div>
+          <h2 class="step-title">Les coûts réels de la propriété</h2>
+          <p class="step-sub">Souvent oubliés, ces frais font toute la différence entre une simulation optimiste et la réalité.</p>
+        </div>
+
+        <div class="section-card">
+          <div class="card-title"><span class="card-title-icon">🏠</span>Charges propriétaire</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="f-label">Charges de copropriété</label>
+              <div class="input-wrap"><input type="number" class="f-input" id="ch_copro" value="150"><span class="input-unit">€/mois</span></div>
+              <span class="f-hint">Neuf RE2020 : souvent moins (80–130€). Ancien : 150–300€+</span>
+            </div>
+            <div class="form-group">
+              <label class="f-label">Taxe foncière</label>
+              <div class="input-wrap"><input type="number" class="f-input" id="ch_tf" value="1100"><span class="input-unit">€/an</span></div>
+              <span class="f-hint">Neuf : exonération 2 ans dans certaines communes</span>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="f-label">Assurance habitation propriétaire</label>
+              <div class="input-wrap"><input type="number" class="f-input" id="ch_assur" value="40"><span class="input-unit">€/mois</span></div>
+            </div>
+            <div class="form-group">
+              <label class="f-label">Budget entretien / imprévus</label>
+              <div class="input-wrap"><input type="number" class="f-input" id="ch_entretien" value="80"><span class="input-unit">€/mois</span></div>
+              <span class="f-hint">Recommandé : 1% du prix du bien par an</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="card-title"><span class="card-title-icon">📉</span>Hypothèses de marché</div>
+          <div class="box-info"><p>💡 Ces hypothèses influencent fortement les projections. On vous propose des valeurs historiques prudentes. Vous pouvez les ajuster selon votre opinion du marché local.</p></div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="f-label">Évolution prix immobilier / an</label>
+              <div class="input-wrap"><input type="number" class="f-input" id="evol_immo" value="1.5" step="0.1"><span class="input-unit">%</span></div>
+              <span class="f-hint">Moyenne France 10 ans : ~1,5–2% hors Paris</span>
+            </div>
+            <div class="form-group">
+              <label class="f-label">Revalorisation des loyers / an</label>
+              <div class="input-wrap"><input type="number" class="f-input" id="evol_loyers" value="1.5" step="0.1"><span class="input-unit">%</span></div>
+              <span class="f-hint">Indexé sur l'IRL — encadré légalement</span>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="f-label">Rendement épargne alternative</label>
+              <div class="input-wrap"><input type="number" class="f-input" id="evol_epargne" value="3.5" step="0.1"><span class="input-unit">%</span></div>
+              <span class="f-hint">ETF World / assurance-vie : 3,5–5% historique</span>
+            </div>
+            <div class="form-group">
+              <label class="f-label">Inflation moyenne / an</label>
+              <div class="input-wrap"><input type="number" class="f-input" id="inflation" value="2.0" step="0.1"><span class="input-unit">%</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card" style="background:var(--ink);border-color:rgba(184,145,58,.2);">
+          <div class="card-title" style="color:var(--warm-white);"><span class="card-title-icon">💡</span><span style="color:var(--gold)">Votre budget actuel vs futur</span></div>
+          <div id="budget_compare" style="color:rgba(253,250,245,.7);font-size:14px;line-height:2;">
+            <!-- JS -->
+          </div>
+        </div>
+
+        <div class="step-nav">
+          <button class="btn-back" onclick="goStep(3)">← Retour</button>
+          <button class="btn-fwd" onclick="calculateAll()">✨ Voir mes résultats →</button>
+        </div>
+      </div>
+
+      <!-- STEP 5 : RÉSULTATS -->
+      <div class="step-content" id="s5">
+        <div class="step-header">
+          <div class="step-eyebrow">Étape 5 — Analyse complète</div>
+          <h2 class="step-title">Vos résultats personnalisés</h2>
+        </div>
+
+        <div class="results-hero" id="r_hero">
+          <div class="r-eyebrow">🏆 Notre analyse</div>
+          <div class="r-headline" id="r_headline">Chargement...</div>
+          <div class="r-chips" id="r_chips"></div>
+        </div>
+
+        <div class="kpi-row" id="r_kpis"></div>
+
+        <div class="section-card">
+          <div class="card-title"><span class="card-title-icon">📊</span>Décomposition des coûts</div>
+          <div class="comp-table-wrap"><table class="comp-table"><tbody id="r_table"></tbody></table></div>
+        </div>
+
+        <div class="section-card">
+          <div class="card-title"><span class="card-title-icon">📅</span>Évolution du coût net cumulé — Achat vs Location</div>
+          <div style="display:flex;gap:20px;margin-bottom:16px;">
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;"><div style="width:14px;height:14px;background:var(--sage);border-radius:2px;"></div>Achat (coût net)</div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;"><div style="width:14px;height:14px;background:var(--rust);border-radius:2px;"></div>Location (loyers cumulés)</div>
+          </div>
+          <div class="timeline-wrap" id="r_timeline"></div>
+        </div>
+
+        <div class="lead-box">
+          <div class="lead-icon">🤝</div>
+          <div class="lead-body">
+            <div class="lead-title">Faites vérifier votre dossier gratuitement</div>
+            <div class="lead-sub">Un courtier partenaire peut confirmer votre éligibilité aux aides, négocier votre taux, et mettre à jour les informations sur les prêts aidés. En moyenne, cela représente <strong>8 000 à 15 000 €</strong> d'économies sur la durée. Sans engagement.</div>
+            <div class="lead-form">
+              <input type="email" class="lead-input" placeholder="Votre adresse email">
+              <button class="lead-btn">Être contacté gratuitement</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-nav">
+          <button class="btn-reset" onclick="goStep(1)">← Recommencer</button>
+          <button class="btn-fwd" onclick="showPage('guide')" style="background:var(--sage);">📚 Voir le guide d'achat →</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ============ PAGE GUIDE ============ -->
+<div class="page" id="page-guide">
+  <div class="guide-page">
+    <div class="guide-inner">
+      <div class="guide-header">
+        <div class="section-eyebrow" style="text-align:center;display:block;margin-bottom:8px;">Ressource gratuite</div>
+        <h1>Guide complet d'achat immobilier</h1>
+        <p>Les étapes, les frais, les pièges — pour chaque type d'achat. Sans langue de bois.</p>
+      </div>
+
+      <div class="guide-tabs">
+        <div class="gtab active" onclick="showGuide('ancien',this)">🏚️ Achat Ancien</div>
+        <div class="gtab" onclick="showGuide('neuf',this)">🏗️ Achat Neuf (VEFA)</div>
+        <div class="gtab" onclick="showGuide('travaux',this)">🔨 Avec Travaux</div>
+        <div class="gtab" onclick="showGuide('locatif',this)">📈 Investissement Locatif</div>
+      </div>
+
+      <!-- GUIDE ANCIEN -->
+      <div class="guide-content active" id="guide-ancien">
+        <div class="guide-section">
+          <div class="gs-title">Les étapes d'un achat dans l'ancien</div>
+          <div class="steps-list">
+            <div class="guide-step"><div class="gs-num">1</div><div class="gs-body"><div class="gs-name">Définir son budget et capacité d'emprunt</div><div class="gs-desc">Avant de visiter quoi que ce soit : calculez votre capacité réelle avec apport + emprunts aidés. Un refus bancaire après offre acceptée est une situation à éviter absolument.</div></div></div>
+            <div class="guide-step"><div class="gs-num">2</div><div class="gs-body"><div class="gs-name">Recherche et visites</div><div class="gs-desc">Comparez le prix au m² avec les ventes réelles du secteur (DVF - Demande de Valeur Foncière, gratuit). Regardez l'historique des prix sur 5-10 ans dans le quartier.</div></div></div>
+            <div class="guide-step"><div class="gs-num">3</div><div class="gs-body"><div class="gs-name">Offre d'achat</div><div class="gs-desc">Document écrit non contraignant mais sérieux. Précisez le prix, les conditions suspensives (obtention du prêt), et la durée de validité (7-10 jours).</div></div></div>
+            <div class="guide-step"><div class="gs-num">4</div><div class="gs-body"><div class="gs-name">Compromis de vente (promesse synallagmatique)</div><div class="gs-desc">Acte engageant les deux parties. Vous versez un dépôt de garantie (5-10%). Délai de rétractation légal de 10 jours. Conditions suspensives d'obtention du prêt obligatoires.</div></div></div>
+            <div class="guide-step"><div class="gs-num">5</div><div class="gs-body"><div class="gs-name">Montage du dossier bancaire</div><div class="gs-desc">3 à 6 semaines. Comparez au moins 3 banques ou passez par un courtier. N'oubliez pas la délégation d'assurance emprunteur : économie possible de 5 000 à 20 000 €.</div></div></div>
+            <div class="guide-step"><div class="gs-num">6</div><div class="gs-body"><div class="gs-name">Acte authentique chez le notaire</div><div class="gs-desc">Signature définitive, paiement des frais de notaire, remise des clés. Prévoir 2 à 4 mois entre compromis et acte définitif.</div></div></div>
+          </div>
+        </div>
+        <div class="guide-section">
+          <div class="gs-title">Détail des frais — Achat dans l'ancien</div>
+          <div class="frais-grid">
+            <div class="frais-card"><div class="frais-label">Frais de notaire</div><div class="frais-amount">7 – 8%</div><div class="frais-note">Du prix de vente. Comprend taxes d'État (~5,8%) + émoluments notaire + débours.</div></div>
+            <div class="frais-card"><div class="frais-label">Frais de garantie</div><div class="frais-amount">1 – 1,5%</div><div class="frais-note">Caution (Crédit Logement) ou hypothèque. La caution est remboursée partiellement à la fin.</div></div>
+            <div class="frais-card"><div class="frais-label">Frais de dossier banque</div><div class="frais-amount">500 – 1 500 €</div><div class="frais-note">Négociable. Parfois offerts en contrepartie d'un produit bancaire.</div></div>
+            <div class="frais-card"><div class="frais-label">Frais d'agence</div><div class="frais-amount">3 – 8%</div><div class="frais-note">À la charge du vendeur en théorie, mais intégré dans le prix affiché. Négociez.</div></div>
+            <div class="frais-card"><div class="frais-label">Diagnostics obligatoires</div><div class="frais-amount">~300 – 600 €</div><div class="frais-note">DPE, amiante, plomb, électricité, gaz… À charge du vendeur. Lisez-les attentivement.</div></div>
+            <div class="frais-card"><div class="frais-label">Déménagement</div><div class="frais-amount">500 – 3 000 €</div><div class="frais-note">Selon volume et distance. À anticiper dans le budget global.</div></div>
+          </div>
+          <div class="avantages-grid" style="margin-top:20px;">
+            <div class="av-card pro"><div class="av-title">✅ Avantages de l'ancien</div><ul class="av-list"><li>Disponible immédiatement (pas d'attente)</li><li>Prix au m² généralement inférieur au neuf</li><li>Cachet, volumes, emplacements centraux</li><li>Négociation possible sur le prix</li><li>Quartiers établis, commerces présents</li></ul></div>
+            <div class="av-card con"><div class="av-title">⚠️ Points de vigilance</div><ul class="av-list"><li>Frais de notaire élevés (7-8%)</li><li>Travaux potentiels non visibles (toiture, humidité…)</li><li>Charges de copropriété souvent plus élevées</li><li>Performances énergétiques moindres (DPE)</li><li>Pas de PTZ sauf travaux importants</li></ul></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GUIDE NEUF -->
+      <div class="guide-content" id="guide-neuf">
+        <div class="guide-section">
+          <div class="gs-title">Les étapes d'un achat en VEFA (neuf)</div>
+          <div class="steps-list">
+            <div class="guide-step"><div class="gs-num">1</div><div class="gs-body"><div class="gs-name">Choisir le programme et le lot</div><div class="gs-desc">Comparez toujours le prix au m² du neuf avec l'ancien de même standing dans le secteur. Un écart de plus de 20-25% doit vous interroger sur la valeur de revente future.</div></div></div>
+            <div class="guide-step"><div class="gs-num">2</div><div class="gs-body"><div class="gs-name">Contrat de réservation (avant-contrat VEFA)</div><div class="gs-desc">Versement d'un dépôt de garantie plafonné (5% si livraison > 1 an, 2% si > 2 ans). Délai de rétractation de 10 jours. Lisez attentivement les plans, notices descriptives et conditions suspensives.</div></div></div>
+            <div class="guide-step"><div class="gs-num">3</div><div class="gs-body"><div class="gs-name">Montage financier & prêts aidés</div><div class="gs-desc">C'est ici que le PTZ, l'Action Logement et autres prêts aidés sont mobilisés. Le montage peut être complexe : un courtier fait gagner du temps.</div></div></div>
+            <div class="guide-step"><div class="gs-num">4</div><div class="gs-body"><div class="gs-name">Acte de vente VEFA chez le notaire</div><div class="gs-desc">Signature de l'acte définitif. Début des appels de fonds selon l'avancement des travaux (fondations, hors d'eau, hors d'air, livraison).</div></div></div>
+            <div class="guide-step"><div class="gs-num">5</div><div class="gs-body"><div class="gs-name">Suivi du chantier & modificatifs</div><div class="gs-desc">Vous pouvez demander des TMA (Travaux Modificatifs Acquéreur) pour personnaliser. Attention aux surcoûts. Visitez le chantier aux étapes clés.</div></div></div>
+            <div class="guide-step"><div class="gs-num">6</div><div class="gs-body"><div class="gs-name">Livraison & réserves</div><div class="gs-desc">Inspection minutieuse du bien à la livraison. Notez toutes les réserves (défauts, malfaçons) sur le procès-verbal. Garanties légales : parfait achèvement (1 an), biennale (2 ans), décennale (10 ans).</div></div></div>
+          </div>
+        </div>
+        <div class="guide-section">
+          <div class="gs-title">Détail des frais — Achat neuf VEFA</div>
+          <div class="frais-grid">
+            <div class="frais-card"><div class="frais-label">Frais de notaire</div><div class="frais-amount">2 – 3%</div><div class="frais-note">Réduits car taxes d'État moindres. Parfois offerts par le promoteur (à négocier).</div></div>
+            <div class="frais-card"><div class="frais-label">Frais de garantie</div><div class="frais-amount">~1%</div><div class="frais-note">Idem ancien. Caution Crédit Logement généralement acceptée.</div></div>
+            <div class="frais-card"><div class="frais-label">TMA (modificatifs)</div><div class="frais-amount">Variable</div><div class="frais-note">Personnalisations du bien (carrelage, cloisons…). Budget à prévoir séparément.</div></div>
+            <div class="frais-card"><div class="frais-label">Taxe foncière</div><div class="frais-amount">Exonération 2 ans</div><div class="frais-note">Dans la plupart des communes. Puis retour à la normale. Vérifiez avec la mairie.</div></div>
+            <div class="frais-card"><div class="frais-label">Intérêts intercalaires</div><div class="frais-amount">Variable</div><div class="frais-note">Intérêts sur les fonds débloqués avant livraison. Souvent sous-estimés : comptez 2 000 à 8 000 € selon la durée de construction.</div></div>
+            <div class="frais-card"><div class="frais-label">Équipements & ameublement</div><div class="frais-amount">5 000 – 20 000 €</div><div class="frais-note">Le neuf est souvent livré sans cuisine. Anticipez ce poste dans votre budget global.</div></div>
+          </div>
+          <div class="box-danger" style="margin-top:20px;">
+            <p>⚠️ <strong>Zones prioritaires (ANRU/QPV/TVA 5,5%) — Attention à la revente :</strong> L'avantage fiscal (TVA réduite, abattements) est réel à l'achat. Mais ces zones sont ciblées <em>parce qu'elles sont en difficulté</em>. Certains secteurs ont vu leurs prix stagner ou baisser malgré la rénovation urbaine. Avant tout achat : comparez le prix au m² des biens de 10-15 ans dans le même quartier, et consultez l'évolution des prix sur 10 ans via le DVF (données.gouv.fr).</p>
+          </div>
+          <div class="avantages-grid" style="margin-top:20px;">
+            <div class="av-card pro"><div class="av-title">✅ Avantages du neuf</div><ul class="av-list"><li>Frais de notaire réduits (2-3%)</li><li>Éligible PTZ (jusqu'à 40% du prix)</li><li>Normes RE2020 — charges réduites</li><li>Garanties décennale / biennale</li><li>Pas de travaux à prévoir (normalement)</li><li>Personnalisation possible du bien</li></ul></div>
+            <div class="av-card con"><div class="av-title">⚠️ Points de vigilance</div><ul class="av-list"><li>Prix au m² plus élevé que l'ancien</li><li>Délai 18-36 mois avant livraison</li><li>Intérêts intercalaires à anticiper</li><li>Risque de retard ou défaillance promoteur</li><li>Zones parfois moins bien situées</li><li>Cuisine non fournie en général</li></ul></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GUIDE TRAVAUX -->
+      <div class="guide-content" id="guide-travaux">
+        <div class="guide-section">
+          <div class="gs-title">Achat dans l'ancien avec travaux — Les spécificités</div>
+          <div class="steps-list">
+            <div class="guide-step"><div class="gs-num">1</div><div class="gs-body"><div class="gs-name">Évaluer précisément le coût des travaux</div><div class="gs-desc">Faites réaliser 3 devis avant l'offre d'achat si possible. Les "estimations à vue d'œil" sont souvent sous-évaluées de 30 à 50%. Faites intervenir un maître d'œuvre ou architecte si budget > 50 000 €.</div></div></div>
+            <div class="guide-step"><div class="gs-num">2</div><div class="gs-body"><div class="gs-name">Vérifier l'éligibilité aux aides travaux</div><div class="gs-desc">MaPrimeRénov', Éco-PTZ, CEE, Anah : l'éligibilité dépend de la nature des travaux, de vos revenus et du DPE actuel. Seuls les artisans RGE (Reconnus Garants de l'Environnement) donnent accès à certaines aides.</div></div></div>
+            <div class="guide-step"><div class="gs-num">3</div><div class="gs-body"><div class="gs-name">Intégrer les travaux dans le financement bancaire</div><div class="gs-desc">Le prêt immobilier peut financer les travaux sous conditions. Sinon : prêt travaux séparé (taux plus élevé) ou déblocage par tranches. Négociez avec la banque dès le départ.</div></div></div>
+            <div class="guide-step"><div class="gs-num">4</div><div class="gs-body"><div class="gs-name">Planifier les travaux avant / après installation</div><div class="gs-desc">Travaux à faire avant de s'installer (gros œuvre, plomberie, électricité) vs après (décoration, aménagement). Le double loyer + crédit pendant les travaux est un coût réel à budgéter.</div></div></div>
+          </div>
+        </div>
+        <div class="guide-section">
+          <div class="gs-title">Aides travaux — Détail et conditions</div>
+          <div class="box-warn"><p>⚠️ <strong>Rappel important :</strong> Toutes ces aides sont soumises à conditions et régulièrement modifiées. Les montants et critères ci-dessous sont indicatifs. Vérifiez toujours les conditions en vigueur sur les sites officiels (maprimerenov.gouv.fr, etc.) ou avec un conseiller ANAH/ADIL.</p></div>
+          <div class="frais-grid">
+            <div class="frais-card"><div class="frais-label">MaPrimeRénov'</div><div class="frais-amount">Jusqu'à 20 000 €</div><div class="frais-note">Selon revenus (4 niveaux). Rénovation énergétique uniquement. Artisan RGE obligatoire. ⚠️ Indicatif</div></div>
+            <div class="frais-card"><div class="frais-label">Éco-PTZ</div><div class="frais-amount">Jusqu'à 50 000 €</div><div class="frais-note">Sans conditions de ressources. Travaux énergétiques. Cumulable avec MaPrimeRénov'. ⚠️ Indicatif</div></div>
+            <div class="frais-card"><div class="frais-label">CEE (Certificats Énergie)</div><div class="frais-amount">Variable</div><div class="frais-note">Primes des fournisseurs d'énergie. Isolation, chauffage. Demandez des devis "avec CEE".</div></div>
+            <div class="frais-card"><div class="frais-label">TVA réduite 5,5%</div><div class="frais-amount">Sur la facture travaux</div><div class="frais-note">Logement > 2 ans, travaux énergétiques, artisan RGE. Économie directe sur les devis.</div></div>
+            <div class="frais-card"><div class="frais-label">Aide Anah</div><div class="frais-amount">Jusqu'à 50% des travaux</div><div class="frais-note">Propriétaires occupants modestes. Rénovation globale, adaptation PMR. ⚠️ Indicatif</div></div>
+            <div class="frais-card"><div class="frais-label">PTZ Travaux</div><div class="frais-amount">Variable selon zone</div><div class="frais-note">Travaux ≥ 25% du coût total. Zones B2/C. Rénovation énergétique prioritaire. ⚠️ Indicatif</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GUIDE LOCATIF -->
+      <div class="guide-content" id="guide-locatif">
+        <div class="guide-section">
+          <div class="gs-title">Investissement locatif — Les fondamentaux</div>
+          <div class="steps-list">
+            <div class="guide-step"><div class="gs-num">1</div><div class="gs-body"><div class="gs-name">Choisir le bon emplacement avant tout</div><div class="gs-desc">L'emplacement détermine 80% du succès d'un investissement locatif. Demande locative, prix au m², taux de vacance, dynamisme de la ville. Ne jamais acheter sans avoir visité le quartier à différentes heures.</div></div></div>
+            <div class="guide-step"><div class="gs-num">2</div><div class="gs-body"><div class="gs-name">Calculer le rendement NET et non brut</div><div class="gs-desc">Le rendement brut (loyer annuel / prix) est trompeur. Le net-net intègre : charges non récupérables, taxe foncière, assurance PNO, vacance locative, gestion, imposition. Un 8% brut peut devenir 3% net.</div></div></div>
+            <div class="guide-step"><div class="gs-num">3</div><div class="gs-body"><div class="gs-name">Choisir son régime fiscal</div><div class="gs-desc">Nu ou meublé (LMNP), micro ou réel — le choix fiscal impacte massivement la rentabilité. Le LMNP réel permet d'amortir le bien et annuler la fiscalité pendant 10-15 ans. Consultez un comptable spécialisé.</div></div></div>
+            <div class="guide-step"><div class="gs-num">4</div><div class="gs-body"><div class="gs-name">Gérer ou déléguer</div><div class="gs-desc">Gestion directe : économie de 6-10% des loyers, mais temps et compétences requis. Agence : tranquillité mais coût réel. Intégrez ce choix dans votre calcul de rentabilité.</div></div></div>
+          </div>
+        </div>
+        <div class="guide-section">
+          <div class="gs-title">Comparatif des régimes fiscaux locatifs</div>
+          <div class="comp-table-wrap">
+            <table class="comp-table">
+              <thead><tr><th>Régime</th><th>Abattement / déduction</th><th>Plafond recettes</th><th>Idéal pour</th></tr></thead>
+              <tbody>
+                <tr><td>Nu — Micro-foncier</td><td>30% forfaitaire</td><td>15 000 €/an</td><td>Petits patrimoines, simplicité</td></tr>
+                <tr><td>Nu — Régime réel</td><td>Charges réelles déductibles</td><td>Aucun</td><td>Charges importantes, déficit foncier</td></tr>
+                <tr><td>LMNP — Micro-BIC</td><td>50% forfaitaire</td><td>77 700 €/an</td><td>Meublé simple, faibles charges</td></tr>
+                <tr><td>LMNP — Réel</td><td>Amortissements + charges</td><td>Aucun</td><td>⭐ Optimal pour la plupart des cas</td></tr>
+                <tr><td>Pinel / Denormandie</td><td>Réduction d'impôt 12-21%</td><td>Prix plafonné</td><td>Fort TMI, neuf en zone tendue</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ STATE ============
+let state = {
+  scenario: 'rp',
+  projet: 'rp',
+  typeBien: 'ancien',
+  dureeCredit: 20,
+  dureeCmp: 10,
+  fraisNotaire: 'standard',
+  primo: true,
+  achatSeul: true,
+  maxStep: 1
+};
+
+// ============ NAVIGATION ============
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+  document.getElementById('page-' + p).classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(x => x.classList.remove('active'));
+  const map = {home:'0',sim:'1',guide:'2'};
+  document.querySelectorAll('.nav-link')[parseInt(map[p]||0)]?.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function selectHomeScenario(el, s) {
+  document.querySelectorAll('#homeScenarioGrid .scenario-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.scenario = s;
+}
+
+function startSim() {
+  const map = {rp:'rp', locatif:'loc', revente:'rev', compare:'cmp'};
+  state.projet = map[state.scenario] || 'rp';
+  setProjet(state.projet);
+  showPage('sim');
+  goStep(1);
+}
+
+function tryGoStep(n) {
+  if (n <= state.maxStep) goStep(n);
+}
+
+function goStep(n) {
+  document.querySelectorAll('.step-content').forEach(s => s.classList.remove('active'));
+  document.getElementById('s'+n).classList.add('active');
+  if (n > state.maxStep) state.maxStep = n;
+  for (let i=1;i<=5;i++) {
+    const pi = document.getElementById('pi'+i);
+    const pl = document.getElementById('pl'+i);
+    pi.classList.remove('active','done');
+    if(pl) pl.classList.remove('done');
+    if(i<n){pi.classList.add('done');if(pl)pl.classList.add('done');}
+    else if(i===n) pi.classList.add('active');
+  }
+  window.scrollTo(0,0);
+  if (n===4) updateBudgetCompare();
+}
+
+// ============ STEP 1 ============
+function updateBilan() {
+  const epargne = parseFloat(document.getElementById('epargne_totale').value)||0;
+  const rev1 = parseFloat(document.getElementById('rev1')?.value)||3200;
+  const mois = parseInt(document.getElementById('reserve_mois').value)||6;
+  const reserve = rev1 * mois;
+  const mobilisable = Math.max(0, epargne - reserve);
+  document.getElementById('ap_total').textContent = fmt(epargne);
+  document.getElementById('ap_reserve').textContent = fmt(reserve);
+  document.getElementById('ap_mobilisable').textContent = fmt(mobilisable);
+  const sit = document.getElementById('sit_log').value;
+  document.getElementById('bloc_loyer_actuel').style.display = sit==='locataire' ? '' : 'none';
+}
+
+// ============ STEP 2 ============
+function toggleAchat(btn, mode) {
+  document.querySelectorAll('[onclick*="toggleAchat"]').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  state.achatSeul = mode==='seul';
+  document.getElementById('bloc_rev2').style.opacity = state.achatSeul?'0.4':'1';
+  document.getElementById('bloc_rev2').style.pointerEvents = state.achatSeul?'none':'auto';
+  document.getElementById('bloc_emploi2').style.opacity = state.achatSeul?'0.4':'1';
+  document.getElementById('bloc_emploi2').style.pointerEvents = state.achatSeul?'none':'auto';
+  updateCapacite();
+}
+
+function togglePrimo(val) {
+  state.primo = val;
+  document.getElementById('tog_primo_oui').classList.toggle('on', val);
+  document.getElementById('tog_primo_non').classList.toggle('on', !val);
+  updateAides();
+}
+
+function updateCapacite() {
+  const r1 = parseFloat(document.getElementById('rev1').value)||0;
+  const r2 = state.achatSeul ? 0 : (parseFloat(document.getElementById('rev2').value)||0);
+  const autres = parseFloat(document.getElementById('autres_rev').value)||0;
+  const credits = parseFloat(document.getElementById('credits_cours').value)||0;
+  const pension = parseFloat(document.getElementById('pension').value)||0;
+  const revTotal = r1+r2+autres;
+  const chargesTotal = credits+pension;
+  const endettActuel = revTotal>0 ? (chargesTotal/revTotal*100) : 0;
+  const mensMax = revTotal*0.35 - chargesTotal;
+  const taux = 0.0345/12;
+  const n = 20*12;
+  const capacite = mensMax*(Math.pow(1+taux,n)-1)/(taux*Math.pow(1+taux,n));
+  document.getElementById('cap_revenus').textContent = fmt(revTotal)+'/mois';
+  document.getElementById('cap_charges').textContent = fmt(chargesTotal)+'/mois';
+  const endEl = document.getElementById('cap_endett_actuel');
+  endEl.textContent = endettActuel.toFixed(1)+'%';
+  endEl.className = 'cap-val '+(endettActuel<20?'good':endettActuel<30?'warn':'bad');
+  document.getElementById('cap_mensmax').textContent = fmt(Math.max(0,mensMax))+'/mois';
+  const capEl = document.getElementById('cap_emprunt');
+  capEl.textContent = fmt(Math.round(capacite*0.9/1000)*1000)+' — '+fmt(Math.round(capacite/1000)*1000);
+  capEl.className = 'cap-val '+(capacite>200000?'good':capacite>100000?'warn':'bad');
+}
+
+// ============ STEP 3 ============
+function setProjet(p) {
+  state.projet = p;
+  ['rp','loc','rev','cmp'].forEach(x=>{
+    document.getElementById('bloc_'+x).style.display = x===p?'':'none';
+    document.getElementById('tp_'+x)?.classList.toggle('on',x===p);
+  });
+  if(p==='rp') updateAides();
+}
+
+function setTypeBien(t) {
+  state.typeBien = t;
+  ['ancien','travaux','neuf'].forEach(x=>{
+    document.getElementById('tb_'+x)?.classList.toggle('on',x===t);
+  });
+  document.getElementById('bloc_travaux_detail').style.display = t==='travaux'?'':'none';
+  const fn = document.getElementById('fn_label');
+  if(t==='neuf') fn.textContent = 'Neuf : ~2,5% (parfois offerts par le promoteur)';
+  else fn.textContent = 'Ancien : ~8% du prix du bien';
+  updateAides();
+  updateComparatif();
+}
+
+function setDureeCredit(n, btn) {
+  state.dureeCredit = n;
+  btn.parentElement.querySelectorAll('.tog').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  updateComparatif();
+}
+
+function setDureeCmp(n, btn) {
+  state.dureeCmp = n;
+  btn.parentElement.querySelectorAll('.tog').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+function setFraisNotaire(t, btn) {
+  state.fraisNotaire = t;
+  btn.parentElement.querySelectorAll('.tog').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+function toggleTog(btn, group) {
+  btn.parentElement.querySelectorAll('.tog').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+function detectZonePTZ() {
+  const cp = document.getElementById('code_postal').value;
+  let zone = 'B1', prio = false;
+  if(cp.startsWith('75')||cp.startsWith('92')||cp.startsWith('93')||cp.startsWith('94')) { zone='A bis'; }
+  else if(['06','13','31','33','34','38','44','59','67','69','76','78','91','95'].some(d=>cp.startsWith(d))) { zone='A/B1'; }
+  else if(parseInt(cp)<20000||cp.startsWith('97')) { zone='B2/C'; }
+  document.getElementById('zone_ptz_label').textContent = 'Zone PTZ estimée : '+zone+' (indicatif — à confirmer)';
+  updateAides();
+}
+
+function updateWarnings() {}
+
+function updateAides() {
+  const emploi = document.getElementById('emploi1')?.value||'prive_gros';
+  const primo = state.primo;
+  const typeBien = state.typeBien;
+  const aides = [];
+
+  // PTZ
+  if(primo) {
+    if(typeBien==='neuf') {
+      aides.push({nom:'PTZ — Prêt à Taux Zéro (Neuf)',desc:'Jusqu\'à 40% du prix d\'achat à 0%. Zones A/B1/B2. Sous plafond de ressources.',montant:'Jusqu\'à ~96 000 €',status:'ok'});
+    } else if(typeBien==='travaux') {
+      aides.push({nom:'PTZ Travaux (Ancien rénové)',desc:'Si travaux ≥ 25% du coût total, principalement rénovation énergétique, zones B2/C. ⚠️ Conditions strictes.',montant:'Variable',status:'maybe'});
+    }
+  } else {
+    aides.push({nom:'PTZ — Non éligible',desc:'Réservé aux primo-accédants (ne pas avoir été propriétaire de sa RP depuis 2 ans).',montant:'—',status:'no'});
+  }
+
+  // PAS
+  aides.push({nom:'PAS — Prêt d\'Accession Sociale',desc:'Taux plafonné, sous conditions de ressources (plafond > PTZ). Ouvre droit à l\'APL accession.',montant:'Selon banque',status:'maybe'});
+
+  // Action Logement
+  if(emploi==='prive_gros') {
+    aides.push({nom:'Prêt Action Logement (ex-1% patronal)',desc:'Entreprise privée +10 salariés. Taux très préférentiel (~1%). Mobilisable pour RP neuf ou ancien.',montant:'Jusqu\'à 40 000 €',status:'ok'});
+  }
+
+  // Fonctionnaire
+  if(emploi.startsWith('fp')) {
+    aides.push({nom:'Prêt fonctionnaire CASDEN / MGEN',desc:'Réservé aux agents de la fonction publique. Taux très bas (<1%). Selon organisme mutualiste de rattachement.',montant:'20 000 — 35 000 €',status:'ok'});
+  }
+
+  // Éco-PTZ & MaPrimeRénov
+  if(typeBien==='travaux') {
+    aides.push({nom:'Éco-PTZ — Travaux énergétiques',desc:'Sans conditions de ressources. Travaux de rénovation énergétique uniquement. Artisan RGE requis.',montant:'Jusqu\'à 50 000 €',status:'ok'});
+    aides.push({nom:'MaPrimeRénov\'',desc:'Selon revenus (4 niveaux). Isolation, chauffage, VMC… Artisan RGE obligatoire.',montant:'Jusqu\'à 20 000 €',status:'maybe'});
+    aides.push({nom:'CEE — Certificats d\'Économie d\'Énergie',desc:'Primes des fournisseurs d\'énergie. Demandez vos devis avec mention CEE.',montant:'Variable',status:'maybe'});
+    aides.push({nom:'TVA réduite 5,5% sur travaux',desc:'Logement >2 ans, travaux énergétiques, artisan RGE. Économie directe sur les factures.',montant:'Sur factures travaux',status:'ok'});
+    aides.push({nom:'Aide Anah (selon revenus)',desc:'Propriétaires occupants modestes. Rénovation globale ou adaptation PMR.',montant:'Jusqu\'à 50% des travaux',status:'maybe'});
+  }
+
+  // APL accession
+  aides.push({nom:'APL Accession',desc:'Aide mensuelle sur PAS ou PC. Réduit la mensualité effective. Variable selon revenus et zone.',montant:'Selon situation',status:'maybe'});
+
+  // CAF
+  aides.push({nom:'Aide CAF / MSA (si allocataire)',desc:'Petit prêt complémentaire pour frais d\'installation. À vérifier selon votre caisse.',montant:'2 000 — 10 000 €',status:'maybe'});
+
+  // Aides collectives
+  aides.push({nom:'Aides régionales & communales',desc:'Certaines régions et communes proposent des aides spécifiques. Renseignez-vous auprès de votre mairie ou ADIL locale.',montant:'Variable',status:'maybe'});
+
+  // BRS
+  aides.push({nom:'BRS — Bail Réel Solidaire',desc:'Achat du bâti sans le foncier. Prix réduit de 20-40%. Disponible uniquement dans certaines communes avec OFS.',montant:'-20 à -40% prix',status:'maybe'});
+
+  const html = aides.map(a=>`
+    <div class="aide-item ${a.status==='ok'?'eligible':a.status==='maybe'?'maybe':'ineligible'}">
+      <div class="aide-status ${a.status}">${a.status==='ok'?'✓':a.status==='maybe'?'?':'✗'}</div>
+      <div class="aide-body"><div class="aide-name">${a.nom}</div><div class="aide-desc">${a.desc}</div></div>
+      <div class="aide-amount">${a.montant}</div>
+    </div>`).join('');
+  document.getElementById('aides_list').innerHTML = html;
+  updateComparatif();
+}
+
+function updateComparatif() {
+  const prix = parseFloat(document.getElementById('prix_bien')?.value)||240000;
+  const travaux = parseFloat(document.getElementById('budget_travaux')?.value)||25000;
+  const taux = parseFloat(document.getElementById('taux_credit')?.value)/100||0.0345;
+  const duree = state.dureeCredit;
+  const primo = state.primo;
+
+  // PTZ estimates
+  const ptz_neuf = primo ? Math.min(prix*0.4, 100000) : 0;
+  const ptz_trav = primo && (travaux/(prix+travaux)>=0.25) ? Math.min((prix+travaux)*0.3, 50000) : 0;
+
+  // AL
+  const al = document.getElementById('emploi1')?.value==='prive_gros' ? 30000 : 0;
+
+  const calc = (prixTotal, ptzVal, fnPct) => {
+    const apport = parseFloat(document.getElementById('epargne_totale')?.value)||75000;
+    const rev1 = parseFloat(document.getElementById('rev1')?.value)||3200;
+    const mois = parseInt(document.getElementById('reserve_mois')?.value)||6;
+    const reserve = rev1*mois;
+    const apportMob = Math.max(0,apport-reserve);
+    const fn = prixTotal*fnPct;
+    const emprunte = prixTotal + fn - apportMob - ptzVal - al;
+    const tm = taux/12; const n=duree*12;
+    const mens = Math.max(0,emprunte*(tm*Math.pow(1+tm,n))/(Math.pow(1+tm,n)-1));
+    const mensAssur = emprunte*0.0025/12;
+    const rev = parseFloat(document.getElementById('rev1')?.value)||3200;
+    const rev2v = state.achatSeul ? 0 : (parseFloat(document.getElementById('rev2')?.value)||0);
+    const revTot = rev+rev2v+(parseFloat(document.getElementById('autres_rev')?.value)||0);
+    const endett = revTot>0 ? ((mens+mensAssur)/revTot*100) : 0;
+    return {fn:Math.round(fn), emprunte:Math.max(0,emprunte), mens:Math.round(mens+mensAssur), endett:endett.toFixed(1), total:Math.round(prixTotal+fn+travaux)};
+  };
+
+  const ancien = calc(prix, 0, 0.08);
+  const avTravaux = calc(prix, ptz_trav, 0.08);
+  const neuf = calc(prix, ptz_neuf, state.fraisNotaire==='offerts'?0:0.025);
+
+  const row = (label, a, b, c) => `<tr><td>${label}</td><td>${a}</td><td>${b}</td><td>${c}</td></tr>`;
+  const badge = (v,good,warn) => {
+    const n=parseFloat(v);
+    if(n<=good) return `<span class="badge-ok">${v}</span>`;
+    if(n<=warn) return `<span class="badge-warn">${v}</span>`;
+    return `<span class="badge-no">${v}</span>`;
+  };
+
+  document.getElementById('comp_tbody').innerHTML = `
+    ${row('Frais de notaire', fmt(ancien.fn), fmt(avTravaux.fn), state.fraisNotaire==='offerts'?'<span class="badge-ok">Offerts</span>':fmt(neuf.fn))}
+    ${row('PTZ estimé ⚠️ indicatif', '<span class="badge-no">Non éligible</span>', ptz_trav>0?'<span class="badge-ok">'+fmt(ptz_trav)+'</span>':'<span class="badge-warn">Sous conditions</span>', primo?'<span class="badge-ok">'+fmt(ptz_neuf)+'</span>':'<span class="badge-no">Non éligible</span>')}
+    ${row('Action Logement ⚠️ indicatif', al>0?'<span class="badge-ok">'+fmt(al)+'</span>':'—', al>0?'<span class="badge-ok">'+fmt(al)+'</span>':'—', al>0?'<span class="badge-ok">'+fmt(al)+'</span>':'—')}
+    ${row('Mensualité totale (crédit+assur.)', fmt(ancien.mens)+'/mois', fmt(avTravaux.mens)+'/mois', fmt(neuf.mens)+'/mois')}
+    ${row('Taux d\'endettement', badge(ancien.endett+'%',30,35), badge(avTravaux.endett+'%',30,35), badge(neuf.endett+'%',30,35))}
+    ${row('Charges copro estimées', '~200 €/mois', '~180 €/mois', '<span class="badge-ok">~100 €/mois (RE2020)</span>')}
+    <tr style="font-weight:700;font-size:14px;border-top:2px solid var(--border);">
+      <td>Effort mensuel total estimé</td>
+      <td>${fmt(ancien.mens+200)}/mois</td>
+      <td>${fmt(avTravaux.mens+180)}/mois</td>
+      <td class="col-neuf">${fmt(neuf.mens+100)}/mois</td>
+    </tr>`;
+}
+
+function updateBudgetCompare() {
+  const loyer = parseFloat(document.getElementById('loyer_actuel')?.value)||950;
+  const chLoc = parseFloat(document.getElementById('charges_loc')?.value)||80;
+  const elec = parseFloat(document.getElementById('elec_gaz')?.value)||120;
+  const autres = parseFloat(document.getElementById('autres_charges')?.value)||60;
+  const totalActuel = loyer+chLoc+elec+autres;
+
+  const prix = parseFloat(document.getElementById('prix_bien')?.value)||240000;
+  const taux = parseFloat(document.getElementById('taux_credit')?.value)/100||0.0345;
+  const tm = taux/12; const n=state.dureeCredit*12;
+  const apport = parseFloat(document.getElementById('epargne_totale')?.value)||75000;
+  const rev1 = parseFloat(document.getElementById('rev1')?.value)||3200;
+  const mois = parseInt(document.getElementById('reserve_mois')?.value)||6;
+  const apportMob = Math.max(0, apport - rev1*mois);
+  const emprunte = Math.max(0, prix*1.08 - apportMob);
+  const mens = emprunte*(tm*Math.pow(1+tm,n))/(Math.pow(1+tm,n)-1);
+  const chProprio = 150+110/12+40+80;
+  const totalFutur = Math.round(mens+mens*0.0025+chProprio);
+
+  document.getElementById('budget_compare').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+      <div>
+        <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(253,250,245,.4);margin-bottom:12px;">SITUATION ACTUELLE</div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(253,250,245,.08);"><span>Loyer</span><span style="color:var(--warm-white);">${fmt(loyer)}/mois</span></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(253,250,245,.08);"><span>Charges locatives</span><span style="color:var(--warm-white);">${fmt(chLoc)}/mois</span></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(253,250,245,.08);"><span>Électricité / gaz</span><span style="color:var(--warm-white);">${fmt(elec)}/mois</span></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:2px solid rgba(253,250,245,.15);"><span>Autres</span><span style="color:var(--warm-white);">${fmt(autres)}/mois</span></div>
+        <div style="display:flex;justify-content:space-between;padding:12px 0;"><span style="font-weight:600;">Total mensuel</span><span style="font-family:'Cormorant Garamond',serif;font-size:22px;color:#E07060;">${fmt(totalActuel)}/mois</span></div>
+        <div style="font-size:11px;color:rgba(253,250,245,.3);">⚠️ Dont ${fmt(loyer+chLoc)} "perdus" (pas de capital constitué)</div>
+      </div>
+      <div>
+        <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(253,250,245,.4);margin-bottom:12px;">APRÈS ACHAT (ESTIMATION)</div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(253,250,245,.08);"><span>Mensualité crédit + assur.</span><span style="color:var(--warm-white);">${fmt(Math.round(mens*(1+0.0025)))}/mois</span></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(253,250,245,.08);"><span>Charges copro</span><span style="color:var(--warm-white);">~150 €/mois</span></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(253,250,245,.08);"><span>Électricité / gaz (neuf)</span><span style="color:var(--warm-white);">~80 €/mois</span></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:2px solid rgba(253,250,245,.15);"><span>Taxe foncière + entretien</span><span style="color:var(--warm-white);">~170 €/mois</span></div>
+        <div style="display:flex;justify-content:space-between;padding:12px 0;"><span style="font-weight:600;">Total mensuel</span><span style="font-family:'Cormorant Garamond',serif;font-size:22px;color:#6EC98A;">${fmt(totalFutur)}/mois</span></div>
+        <div style="font-size:11px;color:rgba(253,250,245,.3);">✅ Dont capital constitué chaque mois</div>
+      </div>
+    </div>`;
+}
+
+// ============ CALCUL FINAL ============
+function calculateAll() {
+  const prix = parseFloat(document.getElementById('prix_bien')?.value)||240000;
+  const taux = parseFloat(document.getElementById('taux_credit')?.value)/100||0.0345;
+  const duree = state.dureeCredit;
+  const loyer = parseFloat(document.getElementById('loyer_actuel')?.value)||950;
+  const evolLoyers = parseFloat(document.getElementById('evol_loyers')?.value)/100||0.015;
+  const evolImmo = parseFloat(document.getElementById('evol_immo')?.value)/100||0.015;
+  const evolEpargne = parseFloat(document.getElementById('evol_epargne')?.value)/100||0.035;
+  const detention = parseFloat(document.getElementById('duree_det')?.value)||8;
+  const chCopro = parseFloat(document.getElementById('ch_copro')?.value)||150;
+  const chTf = parseFloat(document.getElementById('ch_tf')?.value)||1100;
+  const chAssur = parseFloat(document.getElementById('ch_assur')?.value)||40;
+  const chEntretien = parseFloat(document.getElementById('ch_entretien')?.value)||80;
+  const typeBien = state.typeBien;
+  const primo = state.primo;
+  const emploi = document.getElementById('emploi1')?.value||'prive_gros';
+  const al = emploi==='prive_gros' ? 30000 : 0;
+  const ptz = (primo && typeBien==='neuf') ? Math.min(prix*0.4,100000) : 0;
+  const travaux = parseFloat(document.getElementById('budget_travaux')?.value)||0;
+  const fnPct = typeBien==='neuf' ? (state.fraisNotaire==='offerts'?0:0.025) : 0.08;
+  const fn = prix*fnPct;
+
+  const epargne = parseFloat(document.getElementById('epargne_totale')?.value)||75000;
+  const rev1 = parseFloat(document.getElementById('rev1')?.value)||3200;
+  const moisRes = parseInt(document.getElementById('reserve_mois')?.value)||6;
+  const apportMob = Math.max(0, epargne - rev1*moisRes);
+  const rev2v = state.achatSeul ? 0 : (parseFloat(document.getElementById('rev2')?.value)||0);
+  const revTot = rev1 + rev2v + (parseFloat(document.getElementById('autres_rev')?.value)||0);
+
+  const emprunte = Math.max(0, prix + fn + travaux - apportMob - ptz - al);
+  const tm = taux/12; const nM = duree*12; const nD = detention*12;
+  const mensCredit = emprunte*(tm*Math.pow(1+tm,nM))/(Math.pow(1+tm,nM)-1);
+  const mensAssur = emprunte*0.0025/12;
+  const mensTot = mensCredit + mensAssur;
+  const endett = revTot>0 ? ((mensTot+parseFloat(document.getElementById('credits_cours')?.value||0))/revTot*100) : 0;
+
+  // Coût achat sur durée détention
+  let capitalRestant = emprunte, interetsCumuls = 0;
+  for(let m=0;m<Math.min(nD,nM);m++){
+    const int = capitalRestant*tm;
+    interetsCumuls += int;
+    capitalRestant -= (mensCredit - int);
+  }
+  const capitalRembourse = emprunte - capitalRestant;
+  const chargesAnnuelles = chCopro*12 + chTf + chAssur*12 + chEntretien*12;
+  const chargesTotal = chargesAnnuelles * detention;
+  const valRevente = prix * Math.pow(1+evolImmo, detention);
+  const totalPayeAchat = mensTot*nD + chargesTotal + fn + travaux;
+  const netAchat = totalPayeAchat - (valRevente - capitalRestant);
+
+  // Coût location
+  let loyersCumuls = 0, l = loyer;
+  for(let a=0;a<detention;a++){loyersCumuls+=l*12;l*=(1+evolLoyers);}
+  const epargneAlt = apportMob*(Math.pow(1+evolEpargne,detention)-1);
+  const diffMens = loyer - mensTot;
+  const epargneDiff = diffMens>0 ? diffMens*nD*(1+evolEpargne/2) : 0;
+  const netLoc = loyersCumuls - epargneAlt - epargneDiff;
+
+  const acheterGagne = netAchat < netLoc;
+  const gain = Math.abs(netLoc - netAchat);
+
+  // Point mort
+  let pointMort = 0;
+  for(let a=1;a<=30;a++){
+    const cA = mensTot*12*a + chargesAnnuelles*a + fn + travaux - (prix*Math.pow(1+evolImmo,a)-capitalRestant);
+    let lC=0, lv=loyer;
+    for(let y=0;y<a;y++){lC+=lv*12;lv*=(1+evolLoyers);}
+    if(cA<lC){pointMort=a;break;}
+  }
+
+  // RENDER
+  document.getElementById('r_headline').textContent = acheterGagne
+    ? `Sur ${detention} ans, l'achat vous fait économiser ${fmt(gain)} par rapport à rester locataire.`
+    : `Sur ${detention} ans, la location reste plus avantageuse de ${fmt(gain)}. Le point mort est à ${pointMort || '>30'} ans.`;
+
+  document.getElementById('r_chips').innerHTML = `
+    <div class="r-chip"><span class="r-chip-icon">⚡</span><span>Point mort : ${pointMort>0?pointMort+' ans':'>30 ans'}</span></div>
+    <div class="r-chip"><span class="r-chip-icon">🏷️</span><span>Valeur estimée à la revente : ${fmt(Math.round(valRevente))}</span></div>
+    <div class="r-chip"><span class="r-chip-icon">📊</span><span>Taux d'endettement : ${endett.toFixed(1)}%</span></div>`;
+
+  document.getElementById('r_kpis').innerHTML = `
+    <div class="kpi"><div class="kpi-lbl">Mensualité totale</div><div class="kpi-val neu">${fmt(Math.round(mensTot))}</div><div class="kpi-sub">Crédit + assurance</div></div>
+    <div class="kpi"><div class="kpi-lbl">Taux d'endettement</div><div class="kpi-val ${endett<30?'pos':endett<35?'neu':'neg'}">${endett.toFixed(1)}%</div><div class="kpi-sub">Limite bancaire : 35%</div></div>
+    <div class="kpi"><div class="kpi-lbl">Coût net achat</div><div class="kpi-val neg">${fmt(Math.round(netAchat))}</div><div class="kpi-sub">Frais – valeur récupérée</div></div>
+    <div class="kpi"><div class="kpi-lbl">Coût net location</div><div class="kpi-val neg">${fmt(Math.round(netLoc))}</div><div class="kpi-sub">Loyers – épargne alternative</div></div>`;
+
+  document.getElementById('r_table').innerHTML = `
+    <tr><td style="font-size:12px;color:var(--mid);padding:12px 0;">Capital remboursé</td><td style="text-align:right;padding:12px 0;">${fmt(Math.round(capitalRembourse))}</td><td style="text-align:right;padding:12px 0;">—</td></tr>
+    <tr><td style="font-size:12px;color:var(--mid);padding:12px 0;">Intérêts payés</td><td style="text-align:right;padding:12px 0;">${fmt(Math.round(interetsCumuls))}</td><td style="text-align:right;padding:12px 0;">—</td></tr>
+    <tr><td style="font-size:12px;color:var(--mid);padding:12px 0;">Frais de notaire</td><td style="text-align:right;padding:12px 0;">${fmt(Math.round(fn))}</td><td style="text-align:right;padding:12px 0;">—</td></tr>
+    <tr><td style="font-size:12px;color:var(--mid);padding:12px 0;">Charges propriétaire cumulées</td><td style="text-align:right;padding:12px 0;">${fmt(Math.round(chargesTotal))}</td><td style="text-align:right;padding:12px 0;">—</td></tr>
+    <tr><td style="font-size:12px;color:var(--mid);padding:12px 0;">Loyers cumulés</td><td style="text-align:right;padding:12px 0;">—</td><td style="text-align:right;padding:12px 0;">${fmt(Math.round(loyersCumuls))}</td></tr>
+    <tr><td style="font-size:12px;color:var(--mid);padding:12px 0;">Valeur bien à la revente</td><td style="text-align:right;padding:12px 0;color:var(--sage);">+${fmt(Math.round(valRevente))}</td><td style="text-align:right;padding:12px 0;">—</td></tr>
+    <tr><td style="font-size:12px;color:var(--mid);padding:12px 0;">Épargne alternative (apport placé)</td><td style="text-align:right;padding:12px 0;">—</td><td style="text-align:right;padding:12px 0;color:var(--sage);">+${fmt(Math.round(epargneAlt+epargneDiff))}</td></tr>
+    <tr style="border-top:2px solid var(--border);"><td style="font-weight:700;font-size:14px;padding:16px 0;">Coût net total</td><td style="text-align:right;font-weight:700;font-size:16px;padding:16px 0;color:${acheterGagne?'var(--sage)':'var(--rust)'};">${fmt(Math.round(netAchat))}</td><td style="text-align:right;font-weight:700;font-size:16px;padding:16px 0;color:${!acheterGagne?'var(--sage)':'var(--rust)'};">${fmt(Math.round(netLoc))}</td></tr>`;
+
+  // TIMELINE
+  const yrs = [1,2,3,5,7,10,15,20].filter(y=>y<=detention+3).slice(0,7);
+  let maxVal = 1;
+  const data = yrs.map(y => {
+    let cA = mensTot*12*y + chargesAnnuelles*y + fn + travaux;
+    let capR = emprunte;
+    for(let m=0;m<Math.min(y*12,nM);m++){const int=capR*tm;capR-=(mensCredit-int);}
+    cA -= (prix*Math.pow(1+evolImmo,y) - capR);
+    let lC=0, lv=loyer;
+    for(let a=0;a<y;a++){lC+=lv*12;lv*=(1+evolLoyers);}
+    const ep = apportMob*(Math.pow(1+evolEpargne,y)-1);
+    const lNet = lC - ep;
+    maxVal = Math.max(maxVal, Math.abs(cA), Math.abs(lNet));
+    return {y, cA, lNet};
+  });
+
+  document.getElementById('r_timeline').innerHTML = data.map(d=>{
+    const buyPct = Math.min(95, Math.max(5, (Math.abs(d.cA)/maxVal*90)));
+    const rentPct = Math.min(95, Math.max(5, (Math.abs(d.lNet)/maxVal*90)));
+    const buyPositive = d.cA <= d.lNet;
+    return `
+      <div>
+        <div style="font-size:11px;font-weight:600;color:var(--mid);margin-bottom:4px;">Année ${d.y}</div>
+        <div class="tl-row">
+          <div class="tl-yr">🏠 Achat</div>
+          <div class="tl-track"><div class="tl-fill tl-buy" style="width:${buyPct}%;background:${buyPositive?'var(--sage)':'var(--rust)'};">${fmt(Math.round(d.cA))}</div></div>
+        </div>
+        <div class="tl-row" style="margin-top:3px;">
+          <div class="tl-yr">📋 Loc.</div>
+          <div class="tl-track"><div class="tl-fill tl-rent" style="width:${rentPct}%;">${fmt(Math.round(d.lNet))}</div></div>
+        </div>
+      </div>`;
+  }).join('');
+
+  goStep(5);
+}
+
+// ============ GUIDE ============
+function showGuide(id, tab) {
+  document.querySelectorAll('.guide-content').forEach(c=>c.classList.remove('active'));
+  document.querySelectorAll('.gtab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('guide-'+id).classList.add('active');
+  tab.classList.add('active');
+}
+
+// ============ UTILS ============
+function fmt(n) {
+  return new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);
+}
+
+// ============ INIT ============
+document.addEventListener('DOMContentLoaded',()=>{
+  updateBilan();
+  updateCapacite();
+  updateAides();
+  // Bind loyer_actuel show/hide
+  document.getElementById('sit_log').addEventListener('change',()=>{
+    document.getElementById('bloc_loyer_actuel').style.display =
+      document.getElementById('sit_log').value==='locataire'?'':'none';
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mode Expert — ImmoPilot</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0F0F0D;--surface:#17170F;--card:#1E1E14;--border:#2A2A1E;
+  --gold:#C9A84C;--gold2:#E8C96A;--gold-dim:rgba(201,168,76,.15);
+  --green:#4CAF7D;--green-dim:rgba(76,175,125,.15);
+  --red:#E05C4B;--red-dim:rgba(224,92,75,.15);
+  --blue:#5B8ED6;--blue-dim:rgba(91,142,214,.15);
+  --text:#F0EDE6;--mid:#8A8575;--faint:#3A3A2A;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-thumb{background:var(--gold);border-radius:3px;}
+
+/* HEADER */
+.header{padding:28px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface);}
+.logo{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--gold);font-weight:700;}
+.logo span{color:var(--text);}
+.header-badge{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gold);border:1px solid rgba(201,168,76,.3);padding:6px 14px;border-radius:2px;}
+
+/* HERO */
+.hero{padding:48px 40px 40px;background:linear-gradient(180deg,var(--surface) 0%,var(--bg) 100%);border-bottom:1px solid var(--border);}
+.hero-tag{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:12px;}
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(32px,4vw,52px);font-weight:700;line-height:1.1;margin-bottom:14px;}
+.hero p{font-size:15px;color:var(--mid);max-width:600px;line-height:1.7;margin-bottom:28px;}
+.scenario-pills{display:flex;gap:8px;flex-wrap:wrap;}
+.pill{padding:8px 16px;border:1px solid var(--border);border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;color:var(--mid);transition:all .2s;background:var(--card);}
+.pill:hover,.pill.on{border-color:var(--gold);color:var(--gold);background:var(--gold-dim);}
+
+/* MAIN LAYOUT */
+.main{display:grid;grid-template-columns:1fr 380px;gap:0;min-height:calc(100vh - 200px);}
+.inputs-panel{padding:32px 40px;border-right:1px solid var(--border);overflow-y:auto;}
+.results-panel{padding:32px 28px;background:var(--surface);position:sticky;top:0;height:calc(100vh - 140px);overflow-y:auto;}
+
+/* SECTION */
+.section{margin-bottom:32px;}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;color:var(--text);margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+.section-title .icon{font-size:18px;}
+
+/* FORM */
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fg.full{grid-column:1/-1;}
+.fl{font-size:12px;font-weight:500;color:var(--mid);}
+.fi,.fs{padding:10px 13px;background:var(--card);border:1px solid var(--border);border-radius:5px;font-family:'Outfit',sans-serif;font-size:14px;color:var(--text);outline:none;transition:border-color .2s;width:100%;}
+.fi:focus,.fs:focus{border-color:var(--gold);}
+.iw{position:relative;display:flex;align-items:center;}
+.iw .fi{padding-right:42px;}
+.iu{position:absolute;right:12px;font-size:11px;color:var(--mid);pointer-events:none;}
+.tog-row{display:flex;gap:6px;flex-wrap:wrap;}
+.tog{padding:7px 14px;border:1px solid var(--border);border-radius:4px;font-family:'Outfit',sans-serif;font-size:12px;font-weight:500;cursor:pointer;color:var(--mid);background:var(--card);transition:all .2s;}
+.tog:hover{border-color:var(--gold);}
+.tog.on{background:var(--gold-dim);border-color:var(--gold);color:var(--gold);}
+
+/* LOTS */
+.lots-container{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
+.lot-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px;position:relative;}
+.lot-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.lot-title{font-size:13px;font-weight:600;color:var(--gold);}
+.lot-del{background:none;border:none;color:var(--mid);cursor:pointer;font-size:16px;padding:2px 6px;border-radius:3px;transition:color .2s;}
+.lot-del:hover{color:var(--red);}
+.add-lot{display:flex;align-items:center;gap:8px;padding:10px 16px;border:1px dashed var(--border);border-radius:6px;color:var(--mid);font-size:13px;cursor:pointer;transition:all .2s;background:transparent;font-family:'Outfit',sans-serif;width:100%;}
+.add-lot:hover{border-color:var(--gold);color:var(--gold);}
+
+/* INFO BOXES */
+.box-warn{background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.25);border-radius:6px;padding:12px 16px;margin-bottom:14px;}
+.box-warn p{font-size:12px;color:rgba(201,168,76,.9);line-height:1.65;}
+.box-info{background:var(--blue-dim);border:1px solid rgba(91,142,214,.25);border-radius:6px;padding:12px 16px;margin-bottom:14px;}
+.box-info p{font-size:12px;color:rgba(91,142,214,.9);line-height:1.65;}
+
+/* RESULTS PANEL */
+.r-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;margin-bottom:20px;color:var(--text);}
+.r-scenario-badge{display:inline-block;font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);background:var(--gold-dim);border:1px solid rgba(201,168,76,.3);padding:4px 10px;border-radius:2px;margin-bottom:16px;}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px 16px;}
+.kpi.highlight{border-color:var(--gold);background:var(--gold-dim);}
+.kpi.good{border-color:var(--green);background:var(--green-dim);}
+.kpi.bad{border-color:var(--red);background:var(--red-dim);}
+.kpi-l{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--mid);margin-bottom:6px;}
+.kpi-v{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;color:var(--text);line-height:1;}
+.kpi-v.g{color:var(--green);}
+.kpi-v.r{color:var(--red);}
+.kpi-v.gold{color:var(--gold);}
+.kpi-s{font-size:11px;color:var(--mid);margin-top:3px;}
+
+/* CASHFLOW VISUAL */
+.cf-bar-wrap{margin-bottom:20px;}
+.cf-label{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--mid);margin-bottom:10px;}
+.cf-bar{height:40px;border-radius:5px;display:flex;align-items:center;justify-content:flex-end;padding:0 14px;font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;color:white;transition:width .8s cubic-bezier(.16,1,.3,1);min-width:60px;}
+.cf-positive{background:linear-gradient(90deg,#2D6E4A,var(--green));}
+.cf-negative{background:linear-gradient(90deg,#8A2E20,var(--red));}
+.cf-row{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.cf-row-label{font-size:11px;color:var(--mid);width:100px;flex-shrink:0;}
+
+/* DECOMPOSITION */
+.decomp{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:16px;}
+.decomp-title{font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--mid);margin-bottom:12px;}
+.decomp-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(42,42,30,.8);}
+.decomp-row:last-child{border-bottom:none;font-weight:700;font-size:14px;padding-top:10px;}
+.decomp-key{font-size:12px;color:var(--mid);}
+.decomp-val{font-size:13px;font-weight:500;color:var(--text);}
+.decomp-val.pos{color:var(--green);}
+.decomp-val.neg{color:var(--red);}
+.decomp-val.gold{color:var(--gold);}
+
+/* TRI / ROI TIMELINE */
+.timeline{margin-bottom:16px;}
+.tl-title{font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--mid);margin-bottom:10px;}
+.tl-item{display:flex;align-items:center;gap:10px;margin-bottom:5px;}
+.tl-yr{font-size:11px;color:var(--mid);width:44px;text-align:right;}
+.tl-track{flex:1;height:22px;background:var(--faint);border-radius:3px;overflow:hidden;}
+.tl-fill{height:100%;border-radius:3px;display:flex;align-items:center;padding:0 8px;font-size:11px;font-weight:600;color:white;transition:width 1s ease;}
+.tl-pos{background:linear-gradient(90deg,#2D6E4A,var(--green));}
+.tl-neg{background:linear-gradient(90deg,#8A2E20,var(--red));}
+.tl-val{font-size:11px;color:var(--mid);width:70px;text-align:right;}
+
+/* LOTS SUMMARY */
+.lots-summary{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:16px;}
+.lot-sum-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--faint);}
+.lot-sum-row:last-child{border-bottom:none;}
+.lot-sum-name{font-size:12px;color:var(--mid);}
+.lot-sum-val{font-size:13px;font-weight:500;}
+.lot-sum-val.pos{color:var(--green);}
+.lot-sum-val.neg{color:var(--red);}
+
+/* LEAD */
+.lead{background:linear-gradient(135deg,rgba(201,168,76,.12) 0%,rgba(201,168,76,.05) 100%);border:1px solid rgba(201,168,76,.25);border-radius:8px;padding:20px;margin-top:16px;}
+.lead-t{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:700;margin-bottom:6px;}
+.lead-s{font-size:12px;color:var(--mid);line-height:1.6;margin-bottom:14px;}
+.lead-form{display:flex;gap:8px;}
+.lead-input{flex:1;padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:4px;font-family:'Outfit',sans-serif;font-size:13px;color:var(--text);outline:none;}
+.lead-btn{padding:10px 16px;background:var(--gold);color:var(--bg);border:none;border-radius:4px;font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;}
+
+/* CALC BTN */
+.calc-btn{width:100%;padding:14px;background:var(--gold);color:var(--bg);border:none;border-radius:6px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;margin-top:8px;letter-spacing:0.3px;}
+.calc-btn:hover{background:var(--gold2);}
+
+@media(max-width:900px){
+  .main{grid-template-columns:1fr;}
+  .results-panel{position:static;height:auto;}
+  .inputs-panel,.header,.hero{padding-left:20px;padding-right:20px;}
+  .results-panel{padding:24px 20px;}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Immo<span>Pilot</span></div>
+  <div class="header-badge">⚙️ Mode Expert</div>
+</div>
+
+<div class="hero">
+  <div class="hero-tag">Calculateur Expert — Contrôle total des paramètres</div>
+  <h1>Investissement & cas complexes</h1>
+  <p>Pour les immeubles de rapport, résidences avec sous-location, divisions, SCI et toutes configurations non standard. Tous les paramètres sont libres.</p>
+  <div class="scenario-pills">
+    <div class="pill on" onclick="setScenario('immeuble',this)">🏢 Immeuble de rapport</div>
+    <div class="pill" onclick="setScenario('subloc',this)">🏠 RP + sous-location</div>
+    <div class="pill" onclick="setScenario('division',this)">✂️ Achat–Division</div>
+    <div class="pill" onclick="setScenario('coloc',this)">👥 Colocation</div>
+    <div class="pill" onclick="setScenario('airbnb',this)">🌙 Location courte durée</div>
+    <div class="pill" onclick="setScenario('sci',this)">📋 SCI</div>
+    <div class="pill" onclick="setScenario('mixte',this)">🏗️ RP + local commercial</div>
+  </div>
+</div>
+
+<div class="main">
+  <!-- INPUTS -->
+  <div class="inputs-panel">
+
+    <!-- ACQUISITION -->
+    <div class="section">
+      <div class="section-title"><span class="icon">🏗️</span>Acquisition</div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Prix d'achat</label><div class="iw"><input type="number" class="fi" id="prix" value="380000" oninput="calc()"><span class="iu">€</span></div></div>
+        <div class="fg"><label class="fl">Frais de notaire</label><div class="iw"><input type="number" class="fi" id="frais_notaire" value="30400" oninput="calc()"><span class="iu">€</span></div></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Travaux total</label><div class="iw"><input type="number" class="fi" id="travaux" value="45000" oninput="calc()"><span class="iu">€</span></div></div>
+        <div class="fg"><label class="fl">Autres frais (agence, diag…)</label><div class="iw"><input type="number" class="fi" id="autres_frais" value="5000" oninput="calc()"><span class="iu">€</span></div></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Apport personnel</label><div class="iw"><input type="number" class="fi" id="apport" value="80000" oninput="calc()"><span class="iu">€</span></div></div>
+        <div class="fg"><label class="fl">Coût total opération</label><div class="iw"><input type="number" class="fi" id="cout_total" value="460400" readonly style="opacity:.6;"><span class="iu">€</span></div></div>
+      </div>
+    </div>
+
+    <!-- FINANCEMENT -->
+    <div class="section">
+      <div class="section-title"><span class="icon">🏦</span>Financement</div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Capital emprunté</label><div class="iw"><input type="number" class="fi" id="capital" value="380400" oninput="calc()"><span class="iu">€</span></div></div>
+        <div class="fg"><label class="fl">Taux d'intérêt</label><div class="iw"><input type="number" class="fi" id="taux" value="3.6" step="0.05" oninput="calc()"><span class="iu">%</span></div></div>
+      </div>
+      <div class="frow">
+        <div class="fg">
+          <label class="fl">Durée crédit</label>
+          <div class="tog-row">
+            <button class="tog" onclick="setDuree(15,this)">15 ans</button>
+            <button class="tog on" onclick="setDuree(20,this)">20 ans</button>
+            <button class="tog" onclick="setDuree(25,this)">25 ans</button>
+            <button class="tog" onclick="setDuree(30,this)">30 ans</button>
+          </div>
+        </div>
+        <div class="fg"><label class="fl">Assurance emprunteur</label><div class="iw"><input type="number" class="fi" id="assurance" value="0.20" step="0.01" oninput="calc()"><span class="iu">%</span></div></div>
+      </div>
+      <div class="frow">
+        <div class="fg">
+          <label class="fl">Différé de remboursement</label>
+          <div class="tog-row">
+            <button class="tog on" onclick="setDiffere(0,this)">Aucun</button>
+            <button class="tog" onclick="setDiffere(6,this)">6 mois</button>
+            <button class="tog" onclick="setDiffere(12,this)">12 mois</button>
+            <button class="tog" onclick="setDiffere(24,this)">24 mois</button>
+          </div>
+        </div>
+        <div class="fg"><label class="fl">Mensualité calculée</label><div class="iw"><input type="number" class="fi" id="mensualite_calc" readonly style="opacity:.6;" value="0"><span class="iu">€/mois</span></div></div>
+      </div>
+    </div>
+
+    <!-- LOTS / REVENUS -->
+    <div class="section">
+      <div class="section-title"><span class="icon">🔑</span>Lots & Revenus locatifs</div>
+      <div class="box-info"><p>ℹ️ Ajoutez chaque unité locative séparément (appartement, studio, local commercial, chambre en coloc…). Vous pouvez aussi ajouter votre partie occupée en RP si applicable.</p></div>
+      <div class="lots-container" id="lots_container"></div>
+      <button class="add-lot" onclick="addLot()">+ Ajouter un lot / une unité</button>
+    </div>
+
+    <!-- CHARGES GLOBALES -->
+    <div class="section">
+      <div class="section-title"><span class="icon">📋</span>Charges annuelles globales</div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Taxe foncière</label><div class="iw"><input type="number" class="fi" id="tf" value="2400" oninput="calc()"><span class="iu">€/an</span></div></div>
+        <div class="fg"><label class="fl">Assurance PNO / immeuble</label><div class="iw"><input type="number" class="fi" id="assur_pno" value="800" oninput="calc()"><span class="iu">€/an</span></div></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Entretien / provisions travaux</label><div class="iw"><input type="number" class="fi" id="entretien" value="2000" oninput="calc()"><span class="iu">€/an</span></div></div>
+        <div class="fg"><label class="fl">Frais de gestion agence</label><div class="iw"><input type="number" class="fi" id="gestion" value="0" oninput="calc()"><span class="iu">€/an</span></div></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Comptabilité / frais divers</label><div class="iw"><input type="number" class="fi" id="compta" value="600" oninput="calc()"><span class="iu">€/an</span></div></div>
+        <div class="fg"><label class="fl">Charges copro (si applicable)</label><div class="iw"><input type="number" class="fi" id="copro" value="0" oninput="calc()"><span class="iu">€/an</span></div></div>
+      </div>
+    </div>
+
+    <!-- FISCALITE -->
+    <div class="section">
+      <div class="section-title"><span class="icon">📊</span>Fiscalité</div>
+      <div class="box-warn"><p>⚠️ Les calculs fiscaux sont des <strong>estimations indicatives</strong>. Consultez un expert-comptable ou CGP pour votre situation réelle. Les régimes fiscaux ont des conditions et plafonds spécifiques.</p></div>
+      <div class="fg" style="margin-bottom:14px;">
+        <label class="fl">Régime fiscal</label>
+        <div class="tog-row">
+          <button class="tog on" onclick="setRegime('lmnp_reel',this)">LMNP Réel</button>
+          <button class="tog" onclick="setRegime('lmnp_micro',this)">LMNP Micro</button>
+          <button class="tog" onclick="setRegime('nu_reel',this)">Nu Réel</button>
+          <button class="tog" onclick="setRegime('nu_micro',this)">Nu Micro</button>
+          <button class="tog" onclick="setRegime('sci_is',this)">SCI IS</button>
+          <button class="tog" onclick="setRegime('sci_ir',this)">SCI IR</button>
+        </div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="fl">TMI (Tranche Marginale Imposition)</label><div class="tog-row"><button class="tog" onclick="setTMI(11,this)">11%</button><button class="tog on" onclick="setTMI(30,this)">30%</button><button class="tog" onclick="setTMI(41,this)">41%</button><button class="tog" onclick="setTMI(45,this)">45%</button></div></div>
+        <div class="fg"><label class="fl">Valeur mobilier (LMNP)</label><div class="iw"><input type="number" class="fi" id="mobilier" value="15000" oninput="calc()"><span class="iu">€</span></div><span style="font-size:10px;color:var(--mid);margin-top:3px;">Amorti sur 5–10 ans</span></div>
+      </div>
+    </div>
+
+    <!-- REVENTE -->
+    <div class="section">
+      <div class="section-title"><span class="icon">🔄</span>Simulation de revente</div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Horizon de revente</label><div class="iw"><input type="number" class="fi" id="horizon" value="10" min="1" max="30" oninput="calc()"><span class="iu">ans</span></div></div>
+        <div class="fg"><label class="fl">Évolution valeur / an</label><div class="iw"><input type="number" class="fi" id="evol_val" value="1.5" step="0.1" oninput="calc()"><span class="iu">%</span></div></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Frais agence à la revente</label><div class="iw"><input type="number" class="fi" id="frais_rev" value="4" step="0.5" oninput="calc()"><span class="iu">%</span></div></div>
+        <div class="fg"><label class="fl">Valeur estimée à la revente</label><div class="iw"><input type="number" class="fi" id="val_revente" readonly style="opacity:.6;"><span class="iu">€</span></div></div>
+      </div>
+      <div class="box-warn"><p>⚠️ <strong>Plus-Value Immobilière (PLV) :</strong> Hors résidence principale, la PLV est imposée (19% + 17,2% prélèvements sociaux). Abattements progressifs : exonération totale après 22 ans (IR) et 30 ans (PS). En SCI IS : la PLV est une plus-value professionnelle, traitée différemment.</p></div>
+    </div>
+
+    <button class="calc-btn" onclick="calc()">⚡ Calculer la rentabilité</button>
+  </div>
+
+  <!-- RESULTS PANEL -->
+  <div class="results-panel">
+    <div class="r-scenario-badge" id="r_badge">🏢 Immeuble de rapport</div>
+    <div class="r-title">Analyse de rentabilité</div>
+
+    <!-- KPIs -->
+    <div class="kpi-grid" id="r_kpis">
+      <div class="kpi highlight"><div class="kpi-l">Rendement brut</div><div class="kpi-v gold" id="k_brut">—</div><div class="kpi-s">Loyers / Prix achat</div></div>
+      <div class="kpi"><div class="kpi-l">Rendement net</div><div class="kpi-v" id="k_net">—</div><div class="kpi-s">Après charges</div></div>
+      <div class="kpi"><div class="kpi-l">Rendement net-net</div><div class="kpi-v" id="k_netnet">—</div><div class="kpi-s">Après charges + fiscalité</div></div>
+      <div class="kpi"><div class="kpi-l">ROI sur apport</div><div class="kpi-v" id="k_roi">—</div><div class="kpi-s">Effet de levier</div></div>
+    </div>
+
+    <!-- CASHFLOW -->
+    <div class="cf-bar-wrap">
+      <div class="cf-label">Cashflow mensuel</div>
+      <div class="cf-row"><div class="cf-row-label">Revenus</div><div class="tl-track" style="height:26px;"><div class="tl-fill tl-pos" id="cf_rev_bar" style="width:100%;">—</div></div></div>
+      <div class="cf-row" style="margin-top:4px;"><div class="cf-row-label">Charges</div><div class="tl-track" style="height:26px;"><div class="tl-fill tl-neg" id="cf_charges_bar" style="width:60%;">—</div></div></div>
+      <div class="cf-row" style="margin-top:4px;"><div class="cf-row-label">Mensualité</div><div class="tl-track" style="height:26px;"><div class="tl-fill tl-neg" id="cf_mens_bar" style="width:70%;">—</div></div></div>
+    </div>
+
+    <!-- CASHFLOW NET -->
+    <div class="kpi-grid" style="grid-template-columns:1fr 1fr;margin-bottom:16px;">
+      <div class="kpi" id="k_cf_card"><div class="kpi-l">Cashflow mensuel net</div><div class="kpi-v" id="k_cf">—</div><div class="kpi-s" id="k_cf_s">Avant fiscalité</div></div>
+      <div class="kpi"><div class="kpi-l">Cashflow annuel net</div><div class="kpi-v" id="k_cf_an">—</div><div class="kpi-s">Avant fiscalité</div></div>
+    </div>
+
+    <!-- LOTS SUMMARY -->
+    <div class="lots-summary" id="r_lots_summary">
+      <div class="decomp-title">Récapitulatif par lot</div>
+      <div id="lots_sum_rows">—</div>
+    </div>
+
+    <!-- DECOMPOSITION -->
+    <div class="decomp">
+      <div class="decomp-title">Décomposition annuelle</div>
+      <div class="decomp-row"><span class="decomp-key">Loyers bruts annuels</span><span class="decomp-val pos" id="d_loyers">—</span></div>
+      <div class="decomp-row"><span class="decomp-key">Vacance locative estimée</span><span class="decomp-val neg" id="d_vacance">—</span></div>
+      <div class="decomp-row"><span class="decomp-key">Charges annuelles</span><span class="decomp-val neg" id="d_charges">—</span></div>
+      <div class="decomp-row"><span class="decomp-key">Mensualités crédit (annuel)</span><span class="decomp-val neg" id="d_credit">—</span></div>
+      <div class="decomp-row"><span class="decomp-key">Impôts estimés ⚠️ indicatif</span><span class="decomp-val neg" id="d_impots">—</span></div>
+      <div class="decomp-row"><span class="decomp-key">Cashflow net après tout</span><span class="decomp-val" id="d_cf_final">—</span></div>
+    </div>
+
+    <!-- TIMELINE -->
+    <div class="timeline">
+      <div class="tl-title">Cumul sur l'horizon d'investissement</div>
+      <div id="r_timeline"></div>
+    </div>
+
+    <!-- REVENTE -->
+    <div class="decomp" id="r_revente_section">
+      <div class="decomp-title">Simulation revente (indicatif)</div>
+      <div class="decomp-row"><span class="decomp-key">Valeur estimée</span><span class="decomp-val gold" id="rv_val">—</span></div>
+      <div class="decomp-row"><span class="decomp-key">Capital restant dû</span><span class="decomp-val neg" id="rv_cap">—</span></div>
+      <div class="decomp-row"><span class="decomp-key">Frais agence revente</span><span class="decomp-val neg" id="rv_frais">—</span></div>
+      <div class="decomp-row"><span class="decomp-key">PLV estimée ⚠️ indicatif</span><span class="decomp-val neg" id="rv_plv">—</span></div>
+      <div class="decomp-row"><span class="decomp-key">TRI estimé sur période</span><span class="decomp-val gold" id="rv_tri">—</span></div>
+      <div class="decomp-row"><span class="decomp-key">Net récupéré après revente</span><span class="decomp-val" id="rv_net">—</span></div>
+    </div>
+
+    <!-- LEAD -->
+    <div class="lead">
+      <div class="lead-t">🤝 Optimisez votre montage</div>
+      <div class="lead-s">Un conseiller en gestion de patrimoine peut affiner la fiscalité, structurer le financement et optimiser le montage juridique (SCI, LMNP, démembrement…). Gratuit, sans engagement.</div>
+      <div class="lead-form">
+        <input type="email" class="lead-input" placeholder="Votre email">
+        <button class="lead-btn">Être contacté</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let state = {
+  duree: 20,
+  differe: 0,
+  regime: 'lmnp_reel',
+  tmi: 30,
+  scenario: 'immeuble',
+  lots: []
+};
+
+// Init lots
+function initLots() {
+  state.lots = [
+    {id:1, nom:'Appartement T2 — RDC', loyer:650, vacance:5, type:'meuble'},
+    {id:2, nom:'Appartement T3 — 1er', loyer:800, vacance:5, type:'meuble'},
+    {id:3, nom:'Studio — 2ème', loyer:480, vacance:8, type:'meuble'},
+  ];
+  renderLots();
+}
+
+function renderLots() {
+  const c = document.getElementById('lots_container');
+  c.innerHTML = state.lots.map((l,i) => `
+    <div class="lot-card" id="lot_${l.id}">
+      <div class="lot-header">
+        <div class="lot-title">Lot ${i+1}</div>
+        <button class="lot-del" onclick="delLot(${l.id})">✕</button>
+      </div>
+      <div class="frow">
+        <div class="fg full"><label class="fl">Nom / description</label><input type="text" class="fi" value="${l.nom}" oninput="updateLot(${l.id},'nom',this.value)"></div>
+      </div>
+      <div class="frow3">
+        <div class="fg"><label class="fl">Loyer mensuel</label><div class="iw"><input type="number" class="fi" value="${l.loyer}" oninput="updateLot(${l.id},'loyer',+this.value);calc()"><span class="iu">€</span></div></div>
+        <div class="fg"><label class="fl">Vacance</label><div class="iw"><input type="number" class="fi" value="${l.vacance}" step="0.5" oninput="updateLot(${l.id},'vacance',+this.value);calc()"><span class="iu">%</span></div></div>
+        <div class="fg"><label class="fl">Type</label>
+          <select class="fs" onchange="updateLot(${l.id},'type',this.value);calc()">
+            <option value="meuble" ${l.type==='meuble'?'selected':''}>Meublé</option>
+            <option value="nu" ${l.type==='nu'?'selected':''}>Nu</option>
+            <option value="rp" ${l.type==='rp'?'selected':''}>RP occupée</option>
+            <option value="commercial" ${l.type==='commercial'?'selected':''}>Commercial</option>
+            <option value="courte" ${l.type==='courte'?'selected':''}>Courte durée</option>
+          </select>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function addLot() {
+  const id = Date.now();
+  state.lots.push({id, nom:'Nouveau lot', loyer:500, vacance:5, type:'meuble'});
+  renderLots();
+  calc();
+}
+
+function delLot(id) {
+  state.lots = state.lots.filter(l=>l.id!==id);
+  renderLots();
+  calc();
+}
+
+function updateLot(id, key, val) {
+  const l = state.lots.find(l=>l.id===id);
+  if(l) l[key] = val;
+}
+
+function setScenario(s, btn) {
+  state.scenario = s;
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('on'));
+  btn.classList.add('on');
+  const labels = {
+    immeuble:'🏢 Immeuble de rapport', subloc:'🏠 RP + sous-location',
+    division:'✂️ Achat–Division', coloc:'👥 Colocation',
+    airbnb:'🌙 Courte durée', sci:'📋 SCI', mixte:'🏗️ RP + local commercial'
+  };
+  document.getElementById('r_badge').textContent = labels[s]||s;
+  calc();
+}
+
+function setDuree(n, btn) {
+  state.duree = n;
+  btn.parentElement.querySelectorAll('.tog').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  calc();
+}
+
+function setDiffere(n, btn) {
+  state.differe = n;
+  btn.parentElement.querySelectorAll('.tog').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  calc();
+}
+
+function setRegime(r, btn) {
+  state.regime = r;
+  btn.parentElement.querySelectorAll('.tog').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  calc();
+}
+
+function setTMI(t, btn) {
+  state.tmi = t;
+  btn.parentElement.querySelectorAll('.tog').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  calc();
+}
+
+function fmt(n, deci=0) {
+  if(isNaN(n)||!isFinite(n)) return '—';
+  return new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:deci}).format(n);
+}
+function pct(n) { return isNaN(n)?'—':n.toFixed(2)+'%'; }
+
+function calc() {
+  const prix = +document.getElementById('prix').value||0;
+  const fn = +document.getElementById('frais_notaire').value||0;
+  const travaux = +document.getElementById('travaux').value||0;
+  const autresFrais = +document.getElementById('autres_frais').value||0;
+  const apport = +document.getElementById('apport').value||0;
+  const capital = +document.getElementById('capital').value||0;
+  const taux = +document.getElementById('taux').value/100||0;
+  const assurance = +document.getElementById('assurance').value/100||0;
+  const tf = +document.getElementById('tf').value||0;
+  const assurPno = +document.getElementById('assur_pno').value||0;
+  const entretien = +document.getElementById('entretien').value||0;
+  const gestion = +document.getElementById('gestion').value||0;
+  const compta = +document.getElementById('compta').value||0;
+  const copro = +document.getElementById('copro').value||0;
+  const horizon = +document.getElementById('horizon').value||10;
+  const evolVal = +document.getElementById('evol_val').value/100||0.015;
+  const fraisRev = +document.getElementById('frais_rev').value/100||0.04;
+  const mobilier = +document.getElementById('mobilier').value||0;
+
+  // Cout total
+  const coutTotal = prix + fn + travaux + autresFrais;
+  document.getElementById('cout_total').value = Math.round(coutTotal);
+
+  // Mensualité
+  const tm = taux/12;
+  const nM = state.duree*12;
+  const mensCredit = capital>0&&tm>0 ? capital*(tm*Math.pow(1+tm,nM))/(Math.pow(1+tm,nM)-1) : 0;
+  const mensAssur = capital*assurance/12;
+  const mensTot = mensCredit + mensAssur;
+  document.getElementById('mensualite_calc').value = Math.round(mensTot);
+
+  // Revenus lots
+  let loyersBruts = 0, loyersNetsVacance = 0;
+  state.lots.forEach(l => {
+    const loyerAn = l.loyer*12;
+    loyersBruts += loyerAn;
+    loyersNetsVacance += loyerAn*(1-l.vacance/100);
+  });
+  const vacanceMontant = loyersBruts - loyersNetsVacance;
+
+  // Charges totales annuelles
+  const chargesAn = tf + assurPno + entretien + gestion + compta + copro;
+
+  // Cashflow avant impôts
+  const cfBrut = loyersNetsVacance - chargesAn - mensTot*12;
+
+  // Fiscalité estimée (indicatif)
+  let impots = 0;
+  const revenuFiscal = loyersNetsVacance - chargesAn;
+  if(state.regime === 'lmnp_reel') {
+    const amortBien = prix/30;
+    const amortMobilier = mobilier/7;
+    const amortTravaux = travaux/10;
+    const resultatFiscal = Math.max(0, revenuFiscal - amortBien - amortMobilier - amortTravaux);
+    impots = resultatFiscal * (state.tmi/100 + 0.172);
+  } else if(state.regime === 'lmnp_micro') {
+    impots = loyersNetsVacance * 0.5 * (state.tmi/100 + 0.172);
+  } else if(state.regime === 'nu_reel') {
+    const interets = capital*taux;
+    const resultatFiscal = Math.max(-10700, revenuFiscal - interets);
+    impots = Math.max(0, resultatFiscal) * (state.tmi/100 + 0.172);
+  } else if(state.regime === 'nu_micro') {
+    impots = loyersNetsVacance * 0.7 * (state.tmi/100 + 0.172);
+  } else if(state.regime === 'sci_is') {
+    impots = Math.max(0, revenuFiscal - mensTot*12*0.7) * 0.15;
+  } else if(state.regime === 'sci_ir') {
+    impots = Math.max(0, revenuFiscal - capital*taux) * (state.tmi/100 + 0.172);
+  }
+
+  const cfNet = cfBrut - impots;
+
+  // Rendements
+  const rendBrut = coutTotal>0 ? (loyersBruts/coutTotal*100) : 0;
+  const rendNet = coutTotal>0 ? ((loyersNetsVacance-chargesAn)/coutTotal*100) : 0;
+  const rendNetNet = coutTotal>0 ? ((loyersNetsVacance-chargesAn-impots)/coutTotal*100) : 0;
+  const roi = apport>0 ? (cfNet/apport*100) : 0;
+
+  // Valeur revente
+  const valRevente = prix * Math.pow(1+evolVal, horizon);
+  document.getElementById('val_revente').value = Math.round(valRevente);
+  const fraisRevMont = valRevente * fraisRev;
+  // Capital restant
+  let capRestant = capital;
+  for(let m=0;m<horizon*12&&m<nM;m++) {
+    const int = capRestant*tm;
+    capRestant -= (mensCredit - int);
+  }
+  capRestant = Math.max(0, capRestant);
+  // PLV (hors RP, indicatif)
+  const pvBrute = valRevente - prix - travaux;
+  let tauxPlv = 0.362; // 19%+17.2%
+  if(horizon>=22) tauxPlv = 0.172; // exo IR après 22 ans
+  if(horizon>=30) tauxPlv = 0;
+  const plv = Math.max(0, pvBrute*tauxPlv);
+  const netRevente = valRevente - capRestant - fraisRevMont - plv;
+
+  // TRI simplifié (Newton-Raphson)
+  const cashflows = [-apport];
+  for(let y=0;y<horizon;y++) cashflows.push(cfNet);
+  cashflows[horizon] += netRevente;
+  let tri = 0.08;
+  for(let iter=0;iter<50;iter++){
+    let npv=0, dnpv=0;
+    for(let t=0;t<cashflows.length;t++){
+      npv += cashflows[t]/Math.pow(1+tri,t);
+      dnpv -= t*cashflows[t]/Math.pow(1+tri,t+1);
+    }
+    if(Math.abs(dnpv)<1e-10) break;
+    tri -= npv/dnpv;
+  }
+
+  // UPDATE UI
+  const sign = v => v>=0?'g':'r';
+  document.getElementById('k_brut').textContent = pct(rendBrut);
+  document.getElementById('k_brut').className = 'kpi-v gold';
+  document.getElementById('k_net').textContent = pct(rendNet);
+  document.getElementById('k_net').className = 'kpi-v '+(rendNet>=5?'g':rendNet>=3?'':'r');
+  document.getElementById('k_netnet').textContent = pct(rendNetNet);
+  document.getElementById('k_netnet').className = 'kpi-v '+(rendNetNet>=4?'g':rendNetNet>=2?'':'r');
+  document.getElementById('k_roi').textContent = pct(roi);
+  document.getElementById('k_roi').className = 'kpi-v '+(roi>=8?'g':roi>=0?'':'r');
+
+  const maxBar = Math.max(loyersNetsVacance/12, mensTot, chargesAn/12)*1.2||1;
+  document.getElementById('cf_rev_bar').style.width = Math.min(98,(loyersNetsVacance/12/maxBar*95))+'%';
+  document.getElementById('cf_rev_bar').textContent = fmt(Math.round(loyersNetsVacance/12))+'/mois';
+  document.getElementById('cf_charges_bar').style.width = Math.min(98,(chargesAn/12/maxBar*95))+'%';
+  document.getElementById('cf_charges_bar').textContent = fmt(Math.round(chargesAn/12))+'/mois';
+  document.getElementById('cf_mens_bar').style.width = Math.min(98,(mensTot/maxBar*95))+'%';
+  document.getElementById('cf_mens_bar').textContent = fmt(Math.round(mensTot))+'/mois';
+
+  const cfCard = document.getElementById('k_cf_card');
+  cfCard.className = 'kpi '+(cfNet/12>=0?'good':'bad');
+  const cfEl = document.getElementById('k_cf');
+  cfEl.textContent = fmt(Math.round(cfNet/12));
+  cfEl.className = 'kpi-v '+(cfNet>=0?'g':'r');
+  document.getElementById('k_cf_s').textContent = 'Après charges + impôts (' + state.regime + ')';
+  const cfAnEl = document.getElementById('k_cf_an');
+  cfAnEl.textContent = fmt(Math.round(cfNet));
+  cfAnEl.className = 'kpi-v '+(cfNet>=0?'g':'r');
+
+  // Lots summary
+  document.getElementById('lots_sum_rows').innerHTML = state.lots.map(l => {
+    const net = l.loyer*(1-l.vacance/100);
+    return `<div class="lot-sum-row"><span class="lot-sum-name">${l.nom}</span><span class="lot-sum-val pos">${fmt(l.loyer)}/mois</span></div>`;
+  }).join('') + `<div class="lot-sum-row"><span class="lot-sum-name" style="font-weight:600;">Total brut annuel</span><span class="lot-sum-val pos">${fmt(Math.round(loyersBruts))}/an</span></div>`;
+
+  // Decomp
+  document.getElementById('d_loyers').textContent = fmt(Math.round(loyersBruts));
+  document.getElementById('d_vacance').textContent = '-'+fmt(Math.round(vacanceMontant));
+  document.getElementById('d_charges').textContent = '-'+fmt(Math.round(chargesAn));
+  document.getElementById('d_credit').textContent = '-'+fmt(Math.round(mensTot*12));
+  const impotsEl = document.getElementById('d_impots');
+  impotsEl.textContent = '-'+fmt(Math.round(impots));
+  const cfFinalEl = document.getElementById('d_cf_final');
+  cfFinalEl.textContent = fmt(Math.round(cfNet));
+  cfFinalEl.className = 'decomp-val '+(cfNet>=0?'pos':'neg');
+
+  // Timeline
+  const yrs = [1,2,3,5,7,10,15,20].filter(y=>y<=horizon);
+  let cumulCf = 0;
+  const timelineData = yrs.map(y => {
+    cumulCf = cfNet * y;
+    return {y, val: cumulCf};
+  });
+  const maxTl = Math.max(...timelineData.map(d=>Math.abs(d.val)),1);
+  document.getElementById('r_timeline').innerHTML = timelineData.map(d => {
+    const pct = Math.min(95, Math.abs(d.val)/maxTl*90);
+    return `<div class="tl-item"><div class="tl-yr">An ${d.y}</div><div class="tl-track"><div class="tl-fill ${d.val>=0?'tl-pos':'tl-neg'}" style="width:${pct}%;">${fmt(Math.round(d.val))}</div></div></div>`;
+  }).join('');
+
+  // Revente
+  document.getElementById('rv_val').textContent = fmt(Math.round(valRevente));
+  document.getElementById('rv_cap').textContent = '-'+fmt(Math.round(capRestant));
+  document.getElementById('rv_frais').textContent = '-'+fmt(Math.round(fraisRevMont));
+  document.getElementById('rv_plv').textContent = '-'+fmt(Math.round(plv));
+  document.getElementById('rv_tri').textContent = isFinite(tri) ? pct(tri*100) : '—';
+  const rvNetEl = document.getElementById('rv_net');
+  rvNetEl.textContent = fmt(Math.round(netRevente));
+  rvNetEl.className = 'decomp-val '+(netRevente>=0?'gold':'neg');
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  initLots();
+  calc();
+});
+</script>
+</body>
+</html>
